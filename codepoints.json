@@ -160,5 +160,7 @@
   "preregistered-tc-square": 61707,
   "preregistered-tc": 61708,
   "openalex": 61711,
-  "openalex-square": 61712
+  "openalex-square": 61712,
+  "wikidata": 61713,
+  "wikidata-square": 61714
 }
