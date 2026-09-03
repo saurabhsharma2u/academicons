@@ -24,7 +24,7 @@ Private Use Area (PUA). Codepoints are allocated in one of two ranges:
 
 ## Current high-water mark
 
-The highest codepoint allocated so far is **`U+F10C`** *(decimal 61708)*,
+The highest codepoint allocated so far is **`U+F10E`** *(decimal 61710)*,
 assigned to the 12 `preregistered-*` variants added in the fantasticon
 pipeline migration:
 
@@ -42,9 +42,11 @@ pipeline migration:
 | `ai-preregistered-tc-plus`        | `U+F10A` |
 | `ai-preregistered-tc-square`      | `U+F10B` |
 | `ai-preregistered-tc`             | `U+F10C` |
+| `ai-software-heritage`            | `U+F10D` |
+| `ai-software-heritage-square`     | `U+F10E` |
 
 The next free codepoint for the **first** new icon added after this document
-is **`U+F10D`**.
+is **`U+F10F`**.
 
 ## Contributing a new icon
 
