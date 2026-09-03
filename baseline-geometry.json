@@ -1187,6 +1187,24 @@
       416
     ]
   },
+  "software-heritage": {
+    "adv": 448,
+    "bounds": [
+      32,
+      2,
+      416,
+      382
+    ]
+  },
+  "software-heritage-square": {
+    "adv": 448,
+    "bounds": [
+      0,
+      -32,
+      448,
+      416
+    ]
+  },
   "springer": {
     "adv": 320,
     "bounds": [
