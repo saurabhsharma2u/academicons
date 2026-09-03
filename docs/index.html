@@ -135,7 +135,7 @@
       margin-bottom: 0.75rem;
     }
     .icon-preview i {
-      font-size: 48px;
+      font-size: 64px;
       transition: font-size 0.15s ease;
     }
     .icon-name {
@@ -143,21 +143,6 @@
       font-size: 0.85rem;
       word-break: break-all;
       margin-bottom: 0.25rem;
-    }
-    .icon-code {
-      font-family: monospace;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-    .badge-new {
-      background: #10b981;
-      color: #fff;
-      font-size: 0.65rem;
-      padding: 2px 6px;
-      border-radius: 4px;
-      margin-left: 4px;
-      font-weight: 600;
-      text-transform: uppercase;
     }
     .toast {
       position: fixed;
@@ -186,7 +171,7 @@
         <h1>Academicons</h1>
         <p>A specialist icon font for academics, containing icons for websites and organisations related to academia missing from mainstream packages.</p>
         <div class="links">
-          <a href="https://github.com/jpswalsh/academicons" target="_blank">GitHub Repository</a>
+          <a href="https://github.com/saurabhsharma2u/academicons" target="_blank">GitHub Repository</a>
           <a href="https://www.npmjs.com/package/academicons" target="_blank">npm Package</a>
         </div>
       </div>
@@ -196,7 +181,7 @@
       <div class="size-btns">
         <button class="size-btn" onclick="setSize(24)">24px</button>
         <button class="size-btn" onclick="setSize(36)">36px</button>
-        <button class="size-btn active" onclick="setSize(48)">48px</button>
+        <button class="size-btn active" onclick="setSize(64)">64px</button>
         <button class="size-btn" onclick="setSize(64)">64px</button>
       </div>
       <div class="count" id="count"></div>
@@ -225,16 +210,13 @@
       const count = document.getElementById('count');
       count.innerText = `${icons.length} icons`;
 
-      grid.innerHTML = icons.map(([name, cp]) => {
-        const hex = 'U+' + cp.toString(16).toUpperCase();
-        const isModern = cp >= 61696;
+      grid.innerHTML = icons.map(([name]) => {
         return `
-          <div class="icon-card" data-name="${name}" data-cp="${hex.toLowerCase()}" onclick="copyClass('ai ai-${name}')" title="Click to copy 'ai ai-${name}'">
+          <div class="icon-card" data-name="${name}" onclick="copyClass('ai ai-${name}')" title="Click to copy 'ai ai-${name}'">
             <div class="icon-preview">
               <i class="ai ai-${name}"></i>
             </div>
-            <div class="icon-name">${name} ${isModern ? '<span class="badge-new">New</span>' : ''}</div>
-            <div class="icon-code">${hex}</div>
+            <div class="icon-name">${name}</div>
           </div>
         `;
       }).join('');
@@ -258,10 +240,7 @@
 
     document.getElementById('search').addEventListener('input', (e) => {
       const q = e.target.value.toLowerCase().trim();
-      const filtered = allIcons.filter(([name, cp]) => {
-        const hex = 'u+' + cp.toString(16).toLowerCase();
-        return name.includes(q) || hex.includes(q);
-      });
+      const filtered = allIcons.filter(([name]) => name.includes(q));
       renderGrid(filtered);
     });
 

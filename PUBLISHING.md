@@ -54,7 +54,7 @@ When you actually want to cut a release **and** you have made the repo public:
 1. Make the repo **public** (required for provenance; still required even though
    the package itself is public).
 2. Configure npm **trusted publishing** for the `academicons` package mapping to
-   this repository (GitHub: `jpswalsh/academicons`), the branch,
+   this repository (GitHub: `saurabhsharma2u/academicons`), the branch,
    GitHub environment, and the `.github/workflows/publish.yml` basename.
 3. Review `.github/workflows/publish.yml` and:
    - uncomment the `push: tags: ['v*']` trigger (or keep `workflow_dispatch`),

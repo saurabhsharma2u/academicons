@@ -1,7 +1,7 @@
 {
   "name": "academicons",
   "version": "2.0.0",
-  "description": "Academicons is a specialist icon font for academics. It contains icons for websites and organisations related to academia that are often missing from mainstream font packages. It can be used by itself, but its primary purpose is to be used as a supplementary package alongside a larger icon set. Go [here](http://jpswalsh.github.io/academicons) to view the full icon set along with instructions for their use.",
+  "description": "Academicons is a specialist icon font for academics. It contains icons for websites and organisations related to academia that are often missing from mainstream font packages.",
   "main": "css/academicons.css",
   "files": [
     "css/",
@@ -27,16 +27,16 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/jpswalsh/academicons.git"
+    "url": "git+https://github.com/saurabhsharma2u/academicons.git"
   },
   "keywords": [],
-  "author": "James Walsh",
+  "author": "Saurabh Sharma",
   "license": "OFL-1.1",
   "packageManager": "pnpm@11.22.0",
   "bugs": {
-    "url": "https://github.com/jpswalsh/academicons/issues"
+    "url": "https://github.com/saurabhsharma2u/academicons/issues"
   },
-  "homepage": "https://jpswalsh.github.io/academicons/",
+  "homepage": "https://github.com/saurabhsharma2u/academicons",
   "devDependencies": {
     "@twbs/fantasticon": "^3.1.0"
   },
