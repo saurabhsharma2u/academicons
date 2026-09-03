@@ -7,11 +7,11 @@
     font-style: normal;
     font-weight: 400;
     font-display: block;
-    src: url("../fonts/academicons.ttf?fca4a4e16ebaaa76ddec46da28efe8f8") format("truetype"),
-url("../fonts/academicons.woff?fca4a4e16ebaaa76ddec46da28efe8f8") format("woff"),
-url("../fonts/academicons.woff2?fca4a4e16ebaaa76ddec46da28efe8f8") format("woff2"),
-url("../fonts/academicons.eot?fca4a4e16ebaaa76ddec46da28efe8f8#iefix") format("embedded-opentype"),
-url("../fonts/academicons.svg?fca4a4e16ebaaa76ddec46da28efe8f8#academicons") format("svg");
+    src: url("../fonts/academicons.ttf?2e0f5e346607898fc9359b94828f5709") format("truetype"),
+url("../fonts/academicons.woff?2e0f5e346607898fc9359b94828f5709") format("woff"),
+url("../fonts/academicons.woff2?2e0f5e346607898fc9359b94828f5709") format("woff2"),
+url("../fonts/academicons.eot?2e0f5e346607898fc9359b94828f5709#iefix") format("embedded-opentype"),
+url("../fonts/academicons.svg?2e0f5e346607898fc9359b94828f5709#academicons") format("svg");
 }
 
 /*
@@ -619,5 +619,11 @@ border-radius: .1em;
 }
 .ai-preregistered-tc:before {
   content: "\f10c";
+}
+.ai-openalex:before {
+  content: "\f10f";
+}
+.ai-openalex-square:before {
+  content: "\f110";
 }
 
