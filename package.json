@@ -39,5 +39,11 @@
   "homepage": "https://jpswalsh.github.io/academicons/",
   "devDependencies": {
     "@twbs/fantasticon": "^3.1.0"
+  },
+  "overrides": {
+    "tar": "7.5.22"
+  },
+  "resolutions": {
+    "tar": "7.5.22"
   }
 }
