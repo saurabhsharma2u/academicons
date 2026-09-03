@@ -845,6 +845,24 @@
       416
     ]
   },
+  "openalex": {
+    "adv": 448,
+    "bounds": [
+      32,
+      12,
+      416,
+      372
+    ]
+  },
+  "openalex-square": {
+    "adv": 448,
+    "bounds": [
+      0,
+      -32,
+      448,
+      416
+    ]
+  },
   "openedition": {
     "adv": 384,
     "bounds": [
