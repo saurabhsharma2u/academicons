@@ -20,6 +20,8 @@
     "verify:codepoints": "node scripts/compare-classes.js",
     "verify:geometry": "python3 scripts/compare-geometry.py",
     "verify:visual": "python3 scripts/visual-diff.py",
+    "preview": "open docs/index.html",
+    "deploy": "node scripts/finalize-cutover.js",
     "verify": "pnpm run verify:codepoints && pnpm run verify:geometry && pnpm run verify:visual",
     "update-geometry-baseline": "python3 scripts/generate-geometry-baseline.py"
   },
