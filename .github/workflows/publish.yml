@@ -1,0 +1,87 @@
+name: Publish (provenance-ready — DISABLED)
+
+# ⚠️  DRAFT / NOT LIVE — DO NOT BUILD A RELEASE ON THIS UNTIL IT IS REVIEWED.
+#
+# This workflow is a *prepared*, deliberately-disabled publish entrypoint so
+# that whenever we cut a real release it is cryptographically tied to the
+# exact GitHub Actions run and commit that built it (npm provenance /
+# trusted publishing via OIDC).
+#
+# It is NOT wired to anything yet:
+#   - It triggers only on manual `workflow_dispatch`, and that input defaults
+#     to a DRY RUN. A real publish requires someone to explicitly set
+#     `dry_run: false`.
+#   - It does NOT require or read an NPM_TOKEN secret. Real publishing uses
+#     npm "trusted publishing" (OIDC) — see PUBLISHING.md — OR a separately
+#     configured NPM_TOKEN. Neither is configured yet.
+#   - Provenance itself is only emitted when publishing from a PUBLIC repo to
+#     a public package via trusted publishing. This repo is currently private,
+#     so provenance would be skipped here regardless.
+#
+# To activate a real release later:
+#   1. Review/remove the `disabled_steps_placeholder` guard if desired.
+#   2. Add the tag-trigger below (currently commented out).
+#   3. Confirm trusted publishing / npm token + a public repo for provenance.
+#   4. Then a maintainer runs `pnpm publish` here with dry_run=false.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Do a dry-run instead of actually publishing'
+        required: true
+        default: true
+        type: boolean
+  # ── UNCOMMENT WHEN READY FOR A REAL RELEASE ──────────────────────────────
+  # push:
+  #   tags:
+  #     - 'v*'
+
+permissions:
+  contents: read
+  id-token: write   # REQUIRED for npm OIDC trusted publishing + provenance
+
+jobs:
+  publish:
+    name: Publish package to npm
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.22.0
+          run_install: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      - name: Install deps
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the package artifacts (fonts + css)
+        run: pnpm run build
+
+      - name: Promote build output into css/ + fonts/
+        run: node scripts/finalize-cutover.js
+
+      - name: SAFETY — refuse a real publish until explicitly enabled
+        # The publish job is intentionally inert: a real publish (dry_run=false)
+        # requires this Publish step to be reviewed and enabled first. Keeping it
+        # hidden behind `disabled_steps_placeholder` makes accidental publication
+        # impossible no matter what the dispatch input says.
+        run: |
+          echo "This release pipeline is not enabled yet (see header comment)."
+          echo "dry_run input was: ${{ github.event.inputs.dry_run }}"
+          exit 0
+
+      - name: Publish to npm with provenance
+        if: false   # ← flip to `true` ONLY when reviewed & ready (see header)
+        run: pnpm publish --provenance --access public
+        env:
+          # Prefer npm "trusted publishing" (OIDC). Only if the registry is not
+          # configured for OIDC would a static NPM_TOKEN secret be required.
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

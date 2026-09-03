@@ -1,0 +1,193 @@
+name: Build & verify icons
+
+# Keeps the fantasticon pipeline from regressing after cutover:
+#   - Every build must preserve the codepoint contract in codepoints.json.
+#   - PRs get a shape-diff summary commented on them for quick review.
+#   - Commits on master that pass are promoted (css/ + fonts/) back into the repo.
+#
+# Generated artifacts (css/academicons.css, css/academicons.min.css, fonts/*)
+# are derived from svg/ + codepoints.json, so any change to the sources below
+# triggers this pipeline.
+
+on:
+  pull_request:
+    paths:
+      - 'svg/**'
+      - 'css/base.css'
+      - 'templates/**'
+      - '.fantasticonrc.js'
+      - 'codepoints.json'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+  push:
+    branches: [master]
+    paths:
+      - 'svg/**'
+      - 'css/base.css'
+      - 'templates/**'
+      - '.fantasticonrc.js'
+      - 'codepoints.json'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+    # NOTE: The commit-back job (below) pushes generated css/academicons.css,
+    # css/academicons.min.css and fonts/* -- none of which match this paths
+    # filter. That is the guard that prevents a self-trigger loop: the bot's
+    # own push to master cannot re-run this workflow. The only workflow file
+    # change that retargets this is edited by a contributor PR, which lands
+    # via merge (covered by pull_request), not the bot's auto-commit.
+
+permissions:
+  contents: write        # commit-back of generated css/fonts on master (bot)
+  pull-requests: write   # post the shape-diff summary as a PR comment
+  issues: write          # issue-comment endpoint shares with PR comments
+
+jobs:
+  verify:
+    name: Build + codepoint + shape verification
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # Corepack pin from package.json `packageManager` (pnpm@11.22.0),
+      # enforced identically for CI, contributors and local builds.
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.22.0
+          run_install: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install Node deps (fantasticon etc., frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python deps (fontTools, Pillow)
+        run: pip install -r requirements.txt
+
+      - name: Build fonts + css (fantasticon + assemble)
+        run: pnpm run build
+
+      - name: Codepoint / class-name parity vs codepoints.json (required)
+        id: parity
+        run: node scripts/compare-classes.js
+        # compare-classes.js exits non-zero on a BREAKING codepoint change,
+        # which is exactly the silent regression this workflow exists to catch.
+
+      - name: Geometry parity vs baseline-geometry.json (required)
+        id: geometry
+        run: python3 scripts/compare-geometry.py
+        # compare-geometry.py exits non-zero if an EXISTING icon's advance
+        # width or bounding box drifts past tolerance. New icons pass freely.
+
+      - name: Visual shape diff (old vs new fonts)
+        id: visual
+        run: python3 scripts/visual-diff.py | tee visual-diff.log
+
+      - name: Post shape-diff summary on the PR
+        if: github.event_name == 'pull_request' && always() && steps.visual.outcome == 'success'
+        uses: actions/github-script@v7
+        env:
+          PARITY: ${{ steps.parity.outcome }}
+          GEOMETRY: ${{ steps.geometry.outcome }}
+        with:
+          script: |
+            const fs = require('fs');
+            const parityResult = process.env.PARITY === 'success' ? 'PASS' : '**FAIL**';
+            const geoResult = process.env.GEOMETRY === 'success' ? 'PASS' : '**FAIL**';
+            const log = fs.existsSync('visual-diff.log')
+              ? fs.readFileSync('visual-diff.log', 'utf8')
+              : '(visual-diff did not run cleanly)';
+            const body = [
+              '## Icon build verification',
+              '',
+              `- **Codepoint/class contract:** ${parityResult}`,
+              '  ' + (process.env.PARITY === 'success'
+                ? 'Existing icons keep their class + codepoint. Additions allowed.'
+                : '**Breaking codepoint change** — a shipped icon was renumbered or dropped. See CODEPOINTS.md.'),
+              `- **Geometry contract:** ${geoResult}`,
+              '  ' + (process.env.GEOMETRY === 'success'
+                ? 'Existing icons keep their advance width + bounding box.'
+                : '**Geometry regression** — an existing icon was reshaped. See CONTRIBUTING.md.'),
+              '',
+              '```',
+              log,
+              '```'
+            ].join('\n');
+            github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: body
+            });
+
+      - name: Summarize in the job summary
+        run: |
+          echo "## Icon build verification" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Codepoint/class contract: ${{ steps.parity.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Geometry contract: ${{ steps.geometry.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f visual-diff.log ]; then
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            grep -A40 "Shape-diff summary" visual-diff.log >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  commit-back:
+    name: Commit regenerated css + fonts
+    # Runs only after `verify` passes on a direct push to the default branch.
+    # Author guard: if the triggering commit was itself the bot's own auto-commit
+    # (defensive; normally the paths filter already prevents that), skip to
+    # guarantee no re-run loop.
+    if: github.ref == 'refs/heads/master' && github.event_name == 'push' && github.actor != 'github-actions[bot]'
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 1
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.22.0
+          run_install: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install Node deps
+        run: pnpm install --frozen-lockfile
+
+      - name: Rebuild to guarantee reproducibility
+        run: pnpm run build
+
+      - name: Promote build output into css/ and fonts/
+        run: node scripts/finalize-cutover.js
+
+      - name: Commit regenerated artifacts (skip if nothing changed)
+        id: commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add css/academicons.css css/academicons.min.css fonts/
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "chore(icons): rebuild css/ and fonts/ from svg sources"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Push
+        if: steps.commit.outputs.changed == 'true'
+        run: git push origin HEAD:master

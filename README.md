@@ -12,6 +12,23 @@ New icons can be requested by creating an issue [here](https://github.com/jpswal
 
   * The icon can be reduced to monochrome. This is one of the basic requirements of a versatile icon, but it is often overlooked when icons are made by people who are not professional designers. Academia is full of unprofessional designers, and it is sometimes the case that a logo relies entirely on the use of different colours. In certain cases we can be creative (see the dblp logo), but more often than not it will be impossible to create a monochrome version of the icon. Again, feel free to make the request, but it will probably be ignored if an alternate logo cannot be found.
 
+# Build pipeline
+
+Icons are authored as monochrome SVG files in [`svg/`](svg/). The shipped
+font and stylesheet are generated from those SVGs with
+[`fantasticon`](https://github.com/twbs/fantasticon) — no more hand-editing
+a FontForge source file:
+
+```sh
+pnpm install        # uses the pinned pnpm (see packageManager) + pnpm-lock.yaml
+pnpm run build      # SVG → fonts/ + css/academicons.css (+ .min.css)
+```
+
+`baseline-geometry.json` and `codepoints.json` pin the geometry and codepoints
+of every released icon, so the build cannot silently renumber or reshape an
+existing icon. See [`CONTRIBUTING.md`](CONTRIBUTING.md) and
+[`CODEPOINTS.md`](CODEPOINTS.md) for how to add an icon and what CI checks.
+
 # License
 
 - The Academicons font is licensed under the SIL OFL 1.1:

@@ -1,0 +1,14 @@
+# pnpm workspace + build-script policies (pnpm 10/11).
+#
+# allowBuilds controls which dependencies are allowed to run their
+# install/postinstall lifecycle scripts. pnpm disables these by default
+# (that's the point of the migration). We allowlist ONLY the packages that
+# genuinely need a native build step:
+#
+#   - ttf2woff2 : compiles a native binding (node-gyp) via its `install`
+#     script to produce the .woff2 font. fantasticon calls it via
+#     assets/woff2. Without this allowlist the woff2 output is broken.
+#
+# Everything else is deliberately NOT allowed to run scripts.
+allowBuilds:
+  ttf2woff2: true

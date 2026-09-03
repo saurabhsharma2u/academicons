@@ -1,13 +1,27 @@
 {
   "name": "academicons",
-  "version": "1.9.5",
+  "version": "2.0.0",
   "description": "Academicons is a specialist icon font for academics. It contains icons for websites and organisations related to academia that are often missing from mainstream font packages. It can be used by itself, but its primary purpose is to be used as a supplementary package alongside a larger icon set. Go [here](http://jpswalsh.github.io/academicons) to view the full icon set along with instructions for their use.",
   "main": "css/academicons.css",
+  "files": [
+    "css/",
+    "fonts/",
+    "svg/",
+    "README.md"
+  ],
   "directories": {
     "doc": "docs"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "icons": "mkdir -p fonts-new && fantasticon",
+    "build:css": "pnpm run icons && node scripts/build-css.js",
+    "build": "pnpm run build:css",
+    "verify:codepoints": "node scripts/compare-classes.js",
+    "verify:geometry": "python3 scripts/compare-geometry.py",
+    "verify:visual": "python3 scripts/visual-diff.py",
+    "verify": "pnpm run verify:codepoints && pnpm run verify:geometry && pnpm run verify:visual",
+    "update-geometry-baseline": "python3 scripts/generate-geometry-baseline.py"
   },
   "repository": {
     "type": "git",
@@ -16,8 +30,12 @@
   "keywords": [],
   "author": "James Walsh",
   "license": "OFL-1.1",
+  "packageManager": "pnpm@11.22.0",
   "bugs": {
     "url": "https://github.com/jpswalsh/academicons/issues"
   },
-  "homepage": "https://jpswalsh.github.io/academicons/"
+  "homepage": "https://jpswalsh.github.io/academicons/",
+  "devDependencies": {
+    "@twbs/fantasticon": "^3.1.0"
+  }
 }

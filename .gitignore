@@ -3,3 +3,10 @@ template*
 
 # Test files
 /test/
+
+# Node
+node_modules/
+
+# Intermediate fantasticon build output (promoted to css/ + fonts/ by
+# scripts/finalize-cutover.js in CI; never committed directly)
+/fonts-new/
