@@ -962,7 +962,115 @@
       440
     ]
   },
+  "preregistered-de": {
+    "adv": 512,
+    "bounds": [
+      30,
+      -56,
+      482,
+      440
+    ]
+  },
+  "preregistered-de-plus": {
+    "adv": 512,
+    "bounds": [
+      30,
+      -56,
+      482,
+      440
+    ]
+  },
+  "preregistered-de-plus-square": {
+    "adv": 448,
+    "bounds": [
+      0,
+      -32,
+      448,
+      416
+    ]
+  },
+  "preregistered-de-square": {
+    "adv": 448,
+    "bounds": [
+      0,
+      -32,
+      448,
+      416
+    ]
+  },
+  "preregistered-de-tc": {
+    "adv": 512,
+    "bounds": [
+      30,
+      -56,
+      482,
+      440
+    ]
+  },
+  "preregistered-de-tc-plus": {
+    "adv": 512,
+    "bounds": [
+      29,
+      -56,
+      483,
+      440
+    ]
+  },
+  "preregistered-de-tc-plus-square": {
+    "adv": 448,
+    "bounds": [
+      0,
+      -32,
+      448,
+      416
+    ]
+  },
+  "preregistered-de-tc-square": {
+    "adv": 448,
+    "bounds": [
+      0,
+      -32,
+      448,
+      416
+    ]
+  },
   "preregistered-square": {
+    "adv": 448,
+    "bounds": [
+      0,
+      -32,
+      448,
+      416
+    ]
+  },
+  "preregistered-tc": {
+    "adv": 512,
+    "bounds": [
+      30,
+      -56,
+      482,
+      440
+    ]
+  },
+  "preregistered-tc-plus": {
+    "adv": 512,
+    "bounds": [
+      30,
+      -56,
+      482,
+      440
+    ]
+  },
+  "preregistered-tc-plus-square": {
+    "adv": 448,
+    "bounds": [
+      0,
+      -32,
+      448,
+      416
+    ]
+  },
+  "preregistered-tc-square": {
     "adv": 448,
     "bounds": [
       0,
