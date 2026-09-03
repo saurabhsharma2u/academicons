@@ -67,20 +67,4 @@ if (finalCss.includes('../fonts-new/')) {
   process.exit(1);
 }
 
-// 4) Keep docs/ synchronized for GitHub Pages preview.
-const docsDir = path.join(root, 'docs');
-if (fs.existsSync(docsDir)) {
-  const docsFontsDir = path.join(docsDir, 'fonts');
-  const docsCssDir = path.join(docsDir, 'css');
-  fs.mkdirSync(docsFontsDir, { recursive: true });
-  fs.mkdirSync(docsCssDir, { recursive: true });
-  for (const ext of FORMATS) {
-    fs.copyFileSync(path.join(fontsDir, `academicons.${ext}`), path.join(docsFontsDir, `academicons.${ext}`));
-  }
-  fs.copyFileSync(path.join(cssDir, 'academicons.css'), path.join(docsCssDir, 'academicons.css'));
-  fs.copyFileSync(path.join(cssDir, 'academicons.min.css'), path.join(docsCssDir, 'academicons.min.css'));
-  fs.copyFileSync(path.join(root, 'codepoints.json'), path.join(docsDir, 'codepoints.json'));
-  console.log('Synchronized docs/ with latest fonts, CSS, and codepoints.json');
-}
-
 console.log('\nFinalized. Ready to commit css/ and fonts/.');

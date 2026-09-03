@@ -191,3 +191,30 @@ jobs:
       - name: Push
         if: steps.commit.outputs.changed == 'true'
         run: git push origin HEAD:master
+
+  deploy-pages:
+    name: Deploy website to GitHub Pages
+    if: github.ref == 'refs/heads/master' && github.event_name == 'push' && github.actor != 'github-actions[bot]'
+    needs: [verify, commit-back]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: master
+      - name: Assemble Pages site
+        run: |
+          mkdir -p _site
+          cp docs/index.html _site/index.html
+          cp -r css fonts codepoints.json _site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
