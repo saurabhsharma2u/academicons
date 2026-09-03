@@ -1,13 +1,5 @@
-# Template files (issue templates under .github/; NOT the fantasticon build
-# templates in templates/, which must be committed)
 .github/template*
-
-# Test files
 /test/
-
-# Node
 node_modules/
-
-# Intermediate fantasticon build output (promoted to css/ + fonts/ by
-# scripts/finalize-cutover.js in CI; never committed directly)
 /fonts-new/
+.agents
