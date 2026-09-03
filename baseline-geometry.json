@@ -1403,6 +1403,24 @@
       416
     ]
   },
+  "wikidata": {
+    "adv": 448,
+    "bounds": [
+      32,
+      36,
+      416,
+      348
+    ]
+  },
+  "wikidata-square": {
+    "adv": 448,
+    "bounds": [
+      0,
+      -32,
+      448,
+      416
+    ]
+  },
   "wiley": {
     "adv": 512,
     "bounds": [
