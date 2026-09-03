@@ -1,5 +1,6 @@
-# Template files
-template*
+# Template files (issue templates under .github/; NOT the fantasticon build
+# templates in templates/, which must be committed)
+.github/template*
 
 # Test files
 /test/
