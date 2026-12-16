@@ -23,7 +23,7 @@
     "verify:artifacts": "node scripts/verify-artifacts.js",
     "preview": "open docs/index.html",
     "deploy": "node scripts/finalize-cutover.js",
-    "verify": "pnpm run verify:codepoints && pnpm run verify:geometry && pnpm run verify:visual",
+    "verify": "pnpm run verify:codepoints && pnpm run verify:geometry && pnpm run verify:visual && pnpm run verify:artifacts",
     "update-geometry-baseline": "python3 scripts/generate-geometry-baseline.py"
   },
   "repository": {

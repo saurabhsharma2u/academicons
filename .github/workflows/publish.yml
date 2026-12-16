@@ -58,10 +58,7 @@ jobs:
       - name: Build the package artifacts (fonts + css)
         run: pnpm run build
 
-      - name: Verify committed css/ + fonts/ match the fresh build
-        run: pnpm run verify:artifacts
-
-      - name: Verify codepoint / geometry / visual contracts
+      - name: Verify artifacts + codepoint / geometry / visual contracts
         run: pnpm run verify
 
       - name: Dry-run publish

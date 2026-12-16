@@ -4,18 +4,17 @@
 
 1. Add a monochrome SVG to [`svg/`](svg/) named `<icon>.svg` (and
    `<icon>-square.svg` for the square variant, matching existing pairings).
-2. Build locally:
+2. Build locally and promote the generated assets into the committed paths:
 
    ```sh
    pnpm install        # pinned pnpm via corepack; reads pnpm-lock.yaml
    pnpm run build
+   pnpm run deploy     # promotes fonts-new/ -> css/ + fonts/
    ```
 
    The new icon is compiled into the font, its `.ai-<icon>` rule is emitted
    into `css/academicons.css`, and it receives the next free codepoint
    (`U+F113` and up — see [`CODEPOINTS.md`](CODEPOINTS.md)).
-   Promote the build into the committed `fonts/` and `css/` paths with
-   `node scripts/finalize-cutover.js` (or `pnpm run deploy`).
 3. If the icon is brand-new, snapshot its geometry and record its codepoint
    so CI has a baseline to guard:
 
@@ -29,10 +28,12 @@
 4. Run the full pipeline locally to confirm it passes before opening a PR:
 
    ```sh
-   node scripts/compare-classes.js
-   python3 scripts/compare-geometry.py
-   python3 scripts/visual-diff.py
+   pnpm run verify
    ```
+
+   Commit the regenerated `css/academicons.css`, `css/academicons.min.css`, and
+   `fonts/*` together with your source changes. CI compares them against a
+   fresh build and fails the PR if they are out of sync.
 
 ## What CI checks
 
@@ -47,12 +48,13 @@ The `build-icons.yml` GitHub Actions workflow runs on any PR or push touching
   in `baseline-geometry.json` must keep its advance width and bounding box
   within tolerance (default ±2 em units). A reshaped existing icon fails.
   Brand-new icons pass and are added to the baseline on merge.
+- **Artifact freshness** (`verify-artifacts.js`): rebuilds `fonts-new/` and
+  verifies the committed `css/academicons.css`, `css/academicons.min.css`, and
+  `fonts/*` are byte-for-byte in sync with it. Run `pnpm run build && pnpm run
+  deploy` and commit the result with your PR.
 - **Visual shape diff** (`visual-diff.py`): reports a median/p95 shape-diff
   summary and fails the build if any common glyph exceeds the 2% threshold.
   On PRs this summary is posted as a comment for reviewers.
-- **On `master`**: if all checks pass, the regenerated `css/academicons.css`,
-  `css/academicons.min.css`, and `fonts/*` are committed back automatically
-  (`finalize-cutover.js` rewrites font URLs `../fonts-new/` → `../fonts/`).
 
 ## If a check fails on your PR
 
@@ -69,11 +71,7 @@ The `build-icons.yml` GitHub Actions workflow runs on any PR or push touching
 
 ## Branch protection
 
-The `verify` job is intended to be a **required status check** on `master`, so
-a PR with a failing `compare-classes.js` or `compare-geometry.py` cannot be
-merged through the GitHub UI.
-
-> Note: required-check enforcement requires **GitHub Pro** or a **public**
-> repository. If branch protection is ever reconfigured on this repo, re-add
-> the `verify` job as a required status check on `master` — it is the thing
-> that makes the icon pipeline a real gate rather than an advisory report.
+The `Protect master` ruleset requires changes to land through a PR with the
+`Build + codepoint + shape verification` status check passing. Generated
+`css/` and `fonts/` artifacts are therefore promoted locally before committing
+rather than pushed back to `master` by CI.
