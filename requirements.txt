@@ -1,3 +1,4 @@
 # Python deps for the icon-parity checks (compare-geometry.py, visual-diff.py).
-fonttools>=4.0
-pillow>=9.0
+# Pinned so CI builds stay reproducible; update deliberately.
+fonttools==4.60.2
+pillow==11.3.0

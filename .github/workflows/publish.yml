@@ -11,6 +11,12 @@ name: Publish to npm
 #
 # Manual dispatches default to a dry run. Do not push a v* tag or dispatch
 # with dry_run=false until the trusted publisher is configured.
+#
+# Security: actions are pinned to full commit SHAs; checkout does not persist
+# the GITHUB_TOKEN in .git/config. The build/verification job has no OIDC
+# permission, and the publish job gets id-token: write but never installs or
+# builds dependencies — it only publishes the already-verified, committed
+# package contents (css/, fonts/, svg/, README.md) from the tagged checkout.
 on:
   workflow_dispatch:
     inputs:
@@ -25,32 +31,66 @@ on:
 
 permissions:
   contents: read
-  id-token: write # required for npm OIDC trusted publishing + provenance
 
 concurrency:
   group: publish-npm-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  publish:
-    name: Publish package to npm
+  verify:
+    name: Verify package artifacts
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
         with:
           version: 11.22.0
           run_install: false
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install Node deps
+        run: pnpm install --frozen-lockfile
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+
+      - name: Install Python deps (fontTools, Pillow)
+        run: python3 -m pip install --disable-pip-version-check --no-input -r requirements.txt
+
+      - name: Build package artifacts (fonts + css)
+        run: pnpm run build
+
+      - name: Verify artifacts + codepoint / geometry / visual contracts
+        run: pnpm run verify
+
+  publish:
+    name: Publish package to npm
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # required for npm OIDC trusted publishing + provenance
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
-
-      - uses: actions/setup-python@v7
-        with:
-          python-version: '3.12'
 
       - name: Verify npm CLI supports trusted publishing
         run: |
@@ -76,22 +116,16 @@ jobs:
           fi
           echo "Release tag ${GITHUB_REF_NAME} matches package.json version ${PKG_VERSION}."
 
-      - name: Install Node deps
-        run: pnpm install --frozen-lockfile
-
-      - name: Install Python deps (fontTools, Pillow)
-        run: pip install -r requirements.txt
-
-      - name: Build package artifacts (fonts + css)
-        run: pnpm run build
-
-      - name: Verify artifacts + codepoint / geometry / visual contracts
-        run: pnpm run verify
+      - name: Validate non-dry-run dispatch is from master
+        if: github.event_name == 'workflow_dispatch' && inputs.dry_run == false && github.ref != 'refs/heads/master'
+        run: |
+          echo "::error::Non-dry-run manual publishes must be dispatched from master."
+          exit 1
 
       - name: Dry-run publish
         if: github.event_name == 'workflow_dispatch' && inputs.dry_run == true
         run: npm publish --dry-run --access public
 
       - name: Publish to npm via OIDC trusted publishing
-        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.dry_run == false)
+        if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || (github.event_name == 'workflow_dispatch' && inputs.dry_run == false && github.ref == 'refs/heads/master')
         run: npm publish --provenance --access public

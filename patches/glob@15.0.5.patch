@@ -1,0 +1,50 @@
+diff --git a/dist/commonjs/compat.cjs b/dist/commonjs/compat.cjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..0725c16c7dc60afed3f821636914324f03888058
+--- /dev/null
++++ b/dist/commonjs/compat.cjs
+@@ -0,0 +1,31 @@
++'use strict';
++
++// Backward-compatible CommonJS entry point for consumers written against
++// glob v7/v8 (callable default export with .sync/.hasMagic and Node-style
++// callbacks). The modern named exports remain available on the function.
++const modern = require('./index.min.js');
++
++function glob(pattern, options, callback) {
++  if (typeof options === 'function') {
++    callback = options;
++    options = {};
++  }
++  const result = modern.glob(pattern, options || {});
++  if (typeof callback === 'function') {
++    result.then(
++      (files) => callback(null, files),
++      (err) => callback(err)
++    );
++    return undefined;
++  }
++  return result;
++}
++
++Object.assign(glob, modern, {
++  sync: modern.globSync,
++  globSync: modern.globSync,
++  glob: modern.glob,
++  hasMagic: modern.hasMagic,
++});
++
++module.exports = glob;
+diff --git a/package.json b/package.json
+index 4675c055e234a9d6b0edfbf705ee6bf8052298fb..7fb46539781f79f76e1355a36e0f95252d297b2f 100644
+--- a/package.json
++++ b/package.json
+@@ -43,7 +43,7 @@
+       },
+       "require": {
+         "types": "./dist/commonjs/index.d.ts",
+-        "default": "./dist/commonjs/index.min.js"
++        "default": "./dist/commonjs/compat.cjs"
+       }
+     }
+   },

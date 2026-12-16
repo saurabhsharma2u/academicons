@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#f6f8fc" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)">
   <title>ScholarIcons — Specialist Icon Font for Academics</title>
@@ -774,8 +776,8 @@
 
       <div class="grid" id="iconGrid" style="--icon-size: 64px"></div>
       <div class="empty" id="emptyState" hidden>
-        <strong>No matching icons</strong>
-        Try a different search term or browse all icons.
+        <strong id="emptyTitle">No matching icons</strong>
+        <span id="emptyMessage">Try a different search term or browse all icons.</span>
       </div>
     </section>
   </main>
@@ -801,12 +803,24 @@
     const count = document.getElementById('count');
     const search = document.getElementById('search');
     const emptyState = document.getElementById('emptyState');
+    const emptyTitle = document.getElementById('emptyTitle');
+    const emptyMessage = document.getElementById('emptyMessage');
     const toast = document.getElementById('toast');
     let allIcons = [];
     let toastTimer = null;
 
     function formatCodepoint(value) {
       return 'U+' + Number(value).toString(16).toUpperCase().padStart(4, '0');
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[ch]);
     }
 
     function renderGrid(icons) {
@@ -821,13 +835,16 @@
       grid.hidden = icons.length === 0;
       emptyState.hidden = icons.length !== 0;
 
-      grid.innerHTML = icons.map(({ name, codepoint }) => `
-        <button type="button" class="icon-card" data-class="ai ai-${name}" title="Copy &quot;ai ai-${name}&quot;">
-          <span class="icon-preview"><i class="ai ai-${name}" aria-hidden="true"></i></span>
-          <span class="icon-name">${name}</span>
+      grid.innerHTML = icons.map(({ name, codepoint }) => {
+        const safeName = escapeHtml(name);
+        return `
+        <button type="button" class="icon-card" data-class="ai ai-${safeName}" title="Copy &quot;ai ai-${safeName}&quot;">
+          <span class="icon-preview"><i class="ai ai-${safeName}" aria-hidden="true"></i></span>
+          <span class="icon-name">${safeName}</span>
           <span class="icon-code">${formatCodepoint(codepoint)}</span>
         </button>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function showToast(message) {
@@ -881,8 +898,10 @@
       } catch (err) {
         console.error('Failed to load icons:', err);
         count.textContent = 'Unavailable';
+        grid.hidden = true;
+        emptyTitle.textContent = 'Unable to load icons';
+        emptyMessage.textContent = 'Please refresh the page to try again.';
         emptyState.hidden = false;
-        emptyState.innerHTML = '<strong>Unable to load icons</strong>Please refresh the page to try again.';
       }
     }
 
