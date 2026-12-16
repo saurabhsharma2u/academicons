@@ -1,12 +1,16 @@
 name: Publish to npm
 
-# Publishes a tagged release (v*) to npm with provenance via npm trusted
-# publishing (GitHub Actions OIDC). Manual dispatches default to a dry run.
+# Publishes release tags (v*) to npm with provenance via npm trusted
+# publishing (GitHub Actions OIDC). No NPM_TOKEN secret is used.
 #
-# Requirements (see PUBLISHING.md):
-#   - public repository (npm provenance is only emitted for public repos)
-#   - npm trusted publishing configured for this repo + workflow
-#   - package version bumped to match the tag
+# Before the first tag publish, configure the trusted publisher on npm:
+#   repository: saurabhsharma2u/scholaricons
+#   workflow:   publish.yml
+# The package must already exist on npm to configure trusted publishing;
+# see PUBLISHING.md for the one-time bootstrap.
+#
+# Manual dispatches default to a dry run. Do not push a v* tag or dispatch
+# with dry_run=false until the trusted publisher is configured.
 on:
   workflow_dispatch:
     inputs:
@@ -42,12 +46,35 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: pnpm
           registry-url: https://registry.npmjs.org
 
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+
+      - name: Verify npm CLI supports trusted publishing
+        run: |
+          node - <<'NODE'
+          const { execFileSync } = require('node:child_process');
+          const version = execFileSync('npm', ['--version'], { encoding: 'utf8' }).trim();
+          const [major, minor] = version.split('.').map(Number);
+          if (major < 11 || (major === 11 && minor < 5)) {
+            console.error(`npm ${version} is too old; trusted publishing requires npm >= 11.5.1 (Node >= 22.14).`);
+            process.exit(1);
+          }
+          console.log(`npm ${version} supports OIDC trusted publishing.`);
+          NODE
+
+      - name: Verify release tag matches package.json
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          PKG_VERSION=$(node -p "require('./package.json').version")
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          if [ "$PKG_VERSION" != "$TAG_VERSION" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match package.json version ${PKG_VERSION}."
+            exit 1
+          fi
+          echo "Release tag ${GITHUB_REF_NAME} matches package.json version ${PKG_VERSION}."
 
       - name: Install Node deps
         run: pnpm install --frozen-lockfile
@@ -55,7 +82,7 @@ jobs:
       - name: Install Python deps (fontTools, Pillow)
         run: pip install -r requirements.txt
 
-      - name: Build the package artifacts (fonts + css)
+      - name: Build package artifacts (fonts + css)
         run: pnpm run build
 
       - name: Verify artifacts + codepoint / geometry / visual contracts
@@ -63,8 +90,8 @@ jobs:
 
       - name: Dry-run publish
         if: github.event_name == 'workflow_dispatch' && inputs.dry_run == true
-        run: pnpm publish --dry-run --no-git-checks --access public
+        run: npm publish --dry-run --access public
 
-      - name: Publish to npm with provenance
+      - name: Publish to npm via OIDC trusted publishing
         if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.dry_run == false)
-        run: pnpm publish --no-git-checks --provenance --access public
+        run: npm publish --provenance --access public

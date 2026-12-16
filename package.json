@@ -34,6 +34,10 @@
   "keywords": [],
   "author": "Saurabh Sharma",
   "license": "OFL-1.1",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "packageManager": "pnpm@11.22.0",
   "bugs": {
     "url": "https://github.com/saurabhsharma2u/scholaricons/issues"
