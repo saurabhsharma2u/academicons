@@ -2,14 +2,15 @@ name: Build & verify icons
 
 # Keeps the fantasticon pipeline from regressing after cutover:
 #   - Every build must preserve the codepoint contract in codepoints.json.
-#   - Every PR must include regenerated css/ + fonts/ matching a fresh build
-#     (the master branch ruleset requires merges through a PR, so artifacts are
-#     promoted locally before committing rather than pushed back by CI).
+#   - Every PR must include regenerated css/, fonts/, icons/ and sprite.svg
+#     matching a fresh build (the master branch ruleset requires merges
+#     through a PR, so artifacts are promoted locally before committing
+#     rather than pushed back by CI).
 #   - PRs get a shape-diff summary commented on them for quick review.
 #
-# Generated artifacts (css/scholaricons.css, css/scholaricons.min.css, fonts/*)
-# are derived from svg/ + codepoints.json, so any change to the sources below
-# triggers this pipeline.
+# Generated artifacts (css/scholaricons.css, css/scholaricons.min.css, fonts/*,
+# icons/*, sprite.svg) are derived from svg/ + codepoints.json, so any change
+# to the sources below triggers this pipeline.
 #
 # Security: all actions are pinned to full commit SHAs and each job receives
 # only the token permissions it needs. PR build/test code runs with a read-only
@@ -23,6 +24,8 @@ on:
       - 'css/base.css'
       - 'templates/**'
       - 'scripts/**'
+      - 'icons/**'
+      - 'sprite.svg'
       - 'docs/**'
       - '.fantasticonrc.js'
       - 'codepoints.json'
@@ -39,6 +42,8 @@ on:
       - 'css/base.css'
       - 'templates/**'
       - 'scripts/**'
+      - 'icons/**'
+      - 'sprite.svg'
       - 'docs/**'
       - '.fantasticonrc.js'
       - 'codepoints.json'
@@ -97,11 +102,11 @@ jobs:
       - name: Build fonts + css (fantasticon + assemble)
         run: pnpm run build
 
-      - name: Committed css/ + fonts/ freshness vs fresh build (required)
+      - name: Committed css/, fonts/, icons/ and sprite.svg freshness vs fresh build (required)
         id: artifacts
         run: pnpm run verify:artifacts
         # Fails when a PR forgets to run `pnpm run deploy` and commit the
-        # regenerated css/ + fonts/ artifacts alongside its source change.
+        # regenerated artifacts alongside its source change.
 
       - name: Codepoint / class-name parity vs codepoints.json (required)
         id: parity
@@ -183,7 +188,7 @@ jobs:
               '',
               `- **Committed artifact freshness:** ${artifactsResult}`,
               '  ' + (process.env.ARTIFACTS === 'success'
-                ? 'Committed css/ + fonts/ match a fresh build of the sources.'
+                ? 'Committed css/, fonts/, icons/ and sprite.svg match a fresh build of the sources.'
                 : '**Out of sync** — run `pnpm run build && pnpm run deploy` and commit the regenerated assets.'),
               `- **Codepoint/class contract:** ${parityResult}`,
               '  ' + (process.env.PARITY === 'success'
@@ -226,7 +231,7 @@ jobs:
           set -euo pipefail
           mkdir -p _site
           cp docs/index.html _site/index.html
-          cp -r css fonts codepoints.json _site/
+          cp -r css fonts svg icons sprite.svg codepoints.json _site/
           node -e "const fs=require('node:fs');const pkg=require('./package.json');fs.writeFileSync('_site/version.json',JSON.stringify({name:pkg.name,version:pkg.version})+'\n');"
           cd _site
           git init

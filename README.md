@@ -26,7 +26,15 @@ Copy the `css/` and `fonts/` directories into your project and link the styleshe
 
 ## Usage
 
-Use the `ai` prefix instead of `fa` (the prefix is retained for compatibility with existing Academicons markup):
+ScholarIcons ships a **SVG-first API** alongside the original font/CSS package.
+Every icon is generated from the same source (`svg/*.svg` + `codepoints.json`)
+into per-icon ESM modules, a tree-shakable barrel, a symbol sprite, and the
+legacy font/CSS:
+
+### Font / CSS (legacy-compatible)
+
+Use the `ai` prefix instead of `fa` (the prefix is retained for compatibility
+with existing Academicons markup):
 
 ```html
 <i class="ai ai-google-scholar"></i>
@@ -36,6 +44,36 @@ Use the `ai` prefix instead of `fa` (the prefix is retained for compatibility wi
 ```
 
 Each icon also has a `-square` variant.
+
+### Per-icon ESM (recommended for bundlers)
+
+Import only the icons you use — each module default-exports the SVG string and
+also exposes `name`, `className`, and `codepoint`. The package declares
+`sideEffects` only for `.css`/`.svg` files, so unused icons tree-shake away.
+
+```js
+import orcidSvg, { name, className, codepoint } from 'scholaricons/icons/orcid';
+// or from the barrel (still tree-shakable with a modern bundler):
+import { orcid, googleScholar } from 'scholaricons/icons';
+
+document.querySelector('#orcid').innerHTML = orcidSvg;
+```
+
+TypeScript declarations ship alongside every module.
+
+### Raw SVG / sprite
+
+Raw SVGs are available under `scholaricons/svg/<name>.svg`, and `sprite.svg`
+contains every icon as a `<symbol id="ai-<name>">`:
+
+```html
+<svg aria-hidden="true" width="24" height="24">
+  <use href="/path/to/sprite.svg#ai-orcid"></use>
+</svg>
+```
+
+All generated surfaces (`css/`, `fonts/`, `icons/`, `sprite.svg`) are committed
+and verified against a fresh build in CI.
 
 ## Requesting new icons
 
@@ -56,11 +94,13 @@ pnpm run build
 node scripts/finalize-cutover.js   # pnpm run deploy
 ```
 
-This generates the font files and assembled CSS in the `fonts-new/` staging
-directory. `node scripts/finalize-cutover.js` (or `pnpm run deploy`) promotes
-them into the committed `fonts/` and `css/` paths that the package ships. See
-[CONTRIBUTING.md](CONTRIBUTING.md) and [CODEPOINTS.md](CODEPOINTS.md) for
-details on the build pipeline and codepoint allocation.
+The build compiles the font/CSS into `.build/fonts/` and generates the modern
+SVG-first surface into `.build/svg/`. `node scripts/finalize-cutover.js` (or
+`pnpm run deploy`) promotes them into the committed `fonts/`, `css/`, `icons/`,
+and `sprite.svg` paths that the package ships. `pnpm run verify` confirms all
+committed artifacts match a fresh build. See [CONTRIBUTING.md](CONTRIBUTING.md)
+and [CODEPOINTS.md](CODEPOINTS.md) for details on the build pipeline and
+codepoint allocation.
 
 ## License
 
