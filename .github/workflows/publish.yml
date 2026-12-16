@@ -1,29 +1,12 @@
-name: Publish (provenance-ready — DISABLED)
+name: Publish to npm
 
-# ⚠️  DRAFT / NOT LIVE — DO NOT BUILD A RELEASE ON THIS UNTIL IT IS REVIEWED.
+# Publishes a tagged release (v*) to npm with provenance via npm trusted
+# publishing (GitHub Actions OIDC). Manual dispatches default to a dry run.
 #
-# This workflow is a *prepared*, deliberately-disabled publish entrypoint so
-# that whenever we cut a real release it is cryptographically tied to the
-# exact GitHub Actions run and commit that built it (npm provenance /
-# trusted publishing via OIDC).
-#
-# It is NOT wired to anything yet:
-#   - It triggers only on manual `workflow_dispatch`, and that input defaults
-#     to a DRY RUN. A real publish requires someone to explicitly set
-#     `dry_run: false`.
-#   - It does NOT require or read an NPM_TOKEN secret. Real publishing uses
-#     npm "trusted publishing" (OIDC) — see PUBLISHING.md — OR a separately
-#     configured NPM_TOKEN. Neither is configured yet.
-#   - Provenance itself is only emitted when publishing from a PUBLIC repo to
-#     a public package via trusted publishing. This repo is currently private,
-#     so provenance would be skipped here regardless.
-#
-# To activate a real release later:
-#   1. Review/remove the `disabled_steps_placeholder` guard if desired.
-#   2. Add the tag-trigger below (currently commented out).
-#   3. Confirm trusted publishing / npm token + a public repo for provenance.
-#   4. Then a maintainer runs `pnpm publish` here with dry_run=false.
-
+# Requirements (see PUBLISHING.md):
+#   - public repository (npm provenance is only emitted for public repos)
+#   - npm trusted publishing configured for this repo + workflow
+#   - package version bumped to match the tag
 on:
   workflow_dispatch:
     inputs:
@@ -32,14 +15,17 @@ on:
         required: true
         default: true
         type: boolean
-  # ── UNCOMMENT WHEN READY FOR A REAL RELEASE ──────────────────────────────
-  # push:
-  #   tags:
-  #     - 'v*'
+  push:
+    tags:
+      - 'v*'
 
 permissions:
   contents: read
-  id-token: write   # REQUIRED for npm OIDC trusted publishing + provenance
+  id-token: write # required for npm OIDC trusted publishing + provenance
+
+concurrency:
+  group: publish-npm-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   publish:
@@ -59,29 +45,32 @@ jobs:
           cache: pnpm
           registry-url: https://registry.npmjs.org
 
-      - name: Install deps
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install Node deps
         run: pnpm install --frozen-lockfile
+
+      - name: Install Python deps (fontTools, Pillow)
+        run: pip install -r requirements.txt
 
       - name: Build the package artifacts (fonts + css)
         run: pnpm run build
 
+      - name: Verify codepoint / geometry / visual contracts
+        run: pnpm run verify
+
       - name: Promote build output into css/ + fonts/
         run: node scripts/finalize-cutover.js
 
-      - name: SAFETY — refuse a real publish until explicitly enabled
-        # The publish job is intentionally inert: a real publish (dry_run=false)
-        # requires this Publish step to be reviewed and enabled first. Keeping it
-        # hidden behind `disabled_steps_placeholder` makes accidental publication
-        # impossible no matter what the dispatch input says.
-        run: |
-          echo "This release pipeline is not enabled yet (see header comment)."
-          echo "dry_run input was: ${{ github.event.inputs.dry_run }}"
-          exit 0
+      - name: Verify committed css/ + fonts/ match the fresh build
+        run: git diff --exit-code -- css/academicons.css css/academicons.min.css fonts/
+
+      - name: Dry-run publish
+        if: github.event_name == 'workflow_dispatch' && inputs.dry_run == true
+        run: pnpm publish --dry-run --no-git-checks --access public
 
       - name: Publish to npm with provenance
-        if: false   # ← flip to `true` ONLY when reviewed & ready (see header)
-        run: pnpm publish --provenance --access public
-        env:
-          # Prefer npm "trusted publishing" (OIDC). Only if the registry is not
-          # configured for OIDC would a static NPM_TOKEN secret be required.
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.dry_run == false)
+        run: pnpm publish --no-git-checks --provenance --access public
