@@ -24,7 +24,10 @@
     "./iconify.json": "./iconify.json",
     "./codepoints.json": "./codepoints.json",
     "./package.json": "./package.json",
-    "./*": "./*"
+    "./*": {
+      "types": "./icons/*.d.mts",
+      "default": "./icons/*.mjs"
+    }
   },
   "sideEffects": [
     "*.css",
