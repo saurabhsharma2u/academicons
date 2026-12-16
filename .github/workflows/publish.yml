@@ -58,14 +58,11 @@ jobs:
       - name: Build the package artifacts (fonts + css)
         run: pnpm run build
 
+      - name: Verify committed css/ + fonts/ match the fresh build
+        run: pnpm run verify:artifacts
+
       - name: Verify codepoint / geometry / visual contracts
         run: pnpm run verify
-
-      - name: Promote build output into css/ + fonts/
-        run: node scripts/finalize-cutover.js
-
-      - name: Verify committed css/ + fonts/ match the fresh build
-        run: git diff --exit-code -- css/academicons.css css/academicons.min.css fonts/
 
       - name: Dry-run publish
         if: github.event_name == 'workflow_dispatch' && inputs.dry_run == true

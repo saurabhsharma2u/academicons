@@ -212,10 +212,39 @@ jobs:
           fi
           git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:master
 
+  verify-artifacts:
+    name: Verify committed css + fonts match build
+    if: github.ref == 'refs/heads/master' && github.event_name == 'push' && github.actor != 'github-actions[bot]'
+    needs: commit-back
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: master
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11.22.0
+          run_install: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install Node deps
+        run: pnpm install --frozen-lockfile
+
+      - name: Build fonts + css
+        run: pnpm run build
+
+      - name: Verify committed artifacts match fresh build
+        run: pnpm run verify:artifacts
+
   deploy-pages:
     name: Deploy website to gh-pages branch (zero artifacts)
     if: github.ref == 'refs/heads/master' && github.event_name == 'push' && github.actor != 'github-actions[bot]'
-    needs: [verify, commit-back]
+    needs: [verify, commit-back, verify-artifacts]
     runs-on: ubuntu-latest
     permissions:
       contents: write
