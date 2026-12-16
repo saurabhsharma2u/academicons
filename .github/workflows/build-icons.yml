@@ -10,6 +10,10 @@ name: Build & verify icons
 # Generated artifacts (css/scholaricons.css, css/scholaricons.min.css, fonts/*)
 # are derived from svg/ + codepoints.json, so any change to the sources below
 # triggers this pipeline.
+#
+# Security: all actions are pinned to full commit SHAs and each job receives
+# only the token permissions it needs. PR build/test code runs with a read-only
+# token; the PR-comment job never executes repository code.
 
 on:
   pull_request:
@@ -25,6 +29,8 @@ on:
       - 'package.json'
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
+      - 'patches/**'
+      - 'requirements.txt'
   push:
     branches: [master]
     paths:
@@ -39,11 +45,11 @@ on:
       - 'package.json'
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
+      - 'patches/**'
+      - 'requirements.txt'
 
 permissions:
-  contents: write        # deploy-pages pushes to gh-pages
-  pull-requests: write   # post the shape-diff summary as a PR comment
-  issues: write          # issue-comment endpoint shares with PR comments
+  contents: read
 
 concurrency:
   group: build-icons-${{ github.ref }}
@@ -53,17 +59,27 @@ jobs:
   verify:
     name: Build + codepoint + shape verification
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      artifacts: ${{ steps.artifacts.outcome }}
+      parity: ${{ steps.parity.outcome }}
+      geometry: ${{ steps.geometry.outcome }}
+      visual: ${{ steps.visual.outcome }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       # Corepack pin from package.json `packageManager` (pnpm@11.22.0),
       # enforced identically for CI, contributors and local builds.
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
         with:
           version: 11.22.0
           run_install: false
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
           cache: pnpm
@@ -71,12 +87,12 @@ jobs:
       - name: Install Node deps (fantasticon etc., frozen lockfile)
         run: pnpm install --frozen-lockfile
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.12'
 
       - name: Install Python deps (fontTools, Pillow)
-        run: pip install -r requirements.txt
+        run: python3 -m pip install --disable-pip-version-check --no-input -r requirements.txt
 
       - name: Build fonts + css (fantasticon + assemble)
         run: pnpm run build
@@ -103,19 +119,62 @@ jobs:
         id: visual
         run: python3 scripts/visual-diff.py | tee visual-diff.log
 
+      - name: Upload shape-diff log
+        if: always() && steps.visual.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: visual-diff-log
+          path: visual-diff.log
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Summarize in the job summary
+        if: always()
+        run: |
+          echo "## Icon build verification" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Artifact freshness: ${{ steps.artifacts.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Codepoint/class contract: ${{ steps.parity.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Geometry contract: ${{ steps.geometry.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Visual shape diff: ${{ steps.visual.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f visual-diff.log ]; then
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            grep -A40 "Shape-diff summary" visual-diff.log >> "$GITHUB_STEP_SUMMARY" || true
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  summary:
+    name: Post verification summary
+    if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    steps:
+      - name: Download shape-diff log
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: visual-diff-log
+          path: .
+        continue-on-error: true
+
       - name: Post shape-diff summary on the PR
-        if: github.event_name == 'pull_request' && always() && steps.visual.outcome == 'success'
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         env:
-          ARTIFACTS: ${{ steps.artifacts.outcome }}
-          PARITY: ${{ steps.parity.outcome }}
-          GEOMETRY: ${{ steps.geometry.outcome }}
+          ARTIFACTS: ${{ needs.verify.outputs.artifacts }}
+          PARITY: ${{ needs.verify.outputs.parity }}
+          GEOMETRY: ${{ needs.verify.outputs.geometry }}
+          VISUAL: ${{ needs.verify.outputs.visual }}
         with:
           script: |
             const fs = require('fs');
             const artifactsResult = process.env.ARTIFACTS === 'success' ? 'PASS' : '**FAIL**';
             const parityResult = process.env.PARITY === 'success' ? 'PASS' : '**FAIL**';
             const geoResult = process.env.GEOMETRY === 'success' ? 'PASS' : '**FAIL**';
+            const visualResult = process.env.VISUAL === 'success' ? 'PASS' : '**FAIL**';
             const log = fs.existsSync('visual-diff.log')
               ? fs.readFileSync('visual-diff.log', 'utf8')
               : '(visual-diff did not run cleanly)';
@@ -134,44 +193,37 @@ jobs:
               '  ' + (process.env.GEOMETRY === 'success'
                 ? 'Existing icons keep their advance width + bounding box.'
                 : '**Geometry regression** — an existing icon was reshaped. See CONTRIBUTING.md.'),
+              `- **Visual shape diff:** ${visualResult}`,
               '',
               '```',
               log,
               '```'
             ].join('\n');
-            github.rest.issues.createComment({
+            await github.rest.issues.createComment({
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: context.issue.number,
               body: body
             });
 
-      - name: Summarize in the job summary
-        run: |
-          echo "## Icon build verification" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Artifact freshness: ${{ steps.artifacts.outcome }}" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Codepoint/class contract: ${{ steps.parity.outcome }}" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Geometry contract: ${{ steps.geometry.outcome }}" >> "$GITHUB_STEP_SUMMARY"
-          if [ -f visual-diff.log ]; then
-            echo "" >> "$GITHUB_STEP_SUMMARY"
-            echo '```' >> "$GITHUB_STEP_SUMMARY"
-            grep -A40 "Shape-diff summary" visual-diff.log >> "$GITHUB_STEP_SUMMARY"
-            echo '```' >> "$GITHUB_STEP_SUMMARY"
-          fi
-
   deploy-pages:
     name: Deploy website to gh-pages branch (zero artifacts)
     if: github.ref == 'refs/heads/master' && github.event_name == 'push' && github.actor != 'github-actions[bot]'
     needs: verify
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: master
+          persist-credentials: false
       - name: Assemble and push to gh-pages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set -euo pipefail
           mkdir -p _site
           cp docs/index.html _site/index.html
           cp -r css fonts codepoints.json _site/
@@ -183,4 +235,4 @@ jobs:
           git checkout -b gh-pages
           git add .
           git commit -m "deploy: update gh-pages website [skip ci]"
-          git push -f https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git gh-pages
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages

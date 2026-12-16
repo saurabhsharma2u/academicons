@@ -75,16 +75,23 @@ Workflow requirements (all present in `.github/workflows/publish.yml`):
 - `.github/workflows/publish.yml` — OIDC trusted-publishing workflow:
   - triggers on `v*` tag pushes and manual `workflow_dispatch` (whose
     `dry_run` input defaults to `true`),
+  - runs a read-only verify/build job (frozen install, build, and
+    `pnpm run verify`: artifact freshness, codepoints, geometry, visual diff),
+  - runs a separate minimal publish job that holds `id-token: write` but never
+    installs dependencies or runs build code; it publishes only the committed
+    package contents from the verified checkout,
   - checks the npm CLI version and verifies a release tag matches
-    `package.json` version,
-  - installs pnpm/Node/Python deps with the frozen lockfile,
-  - builds and runs `pnpm run verify` (artifact freshness, codepoints,
-    geometry, visual diff),
+    `package.json` version (non-dry-run manual dispatches must run from
+    `master`),
   - runs `npm publish --dry-run --access public` for manual dry runs,
   - runs `npm publish --provenance --access public` via OIDC for release tags
-    or `workflow_dispatch` with `dry_run: false`.
+    or `workflow_dispatch` from `master` with `dry_run: false`.
 - `package.json` sets `publishConfig.access: public` and
   `publishConfig.provenance: true`.
+- Actions are pinned to full commit SHAs; the `GITHUB_TOKEN` is least-privilege
+  per job, and `actions/checkout` uses `persist-credentials: false`.
+- Vulnerability pins/patches for transitive dev dependencies live in
+  `pnpm-workspace.yaml`; `pnpm audit` is clean.
 
 ## Cut a release
 
@@ -101,7 +108,8 @@ After the one-time bootstrap and trusted-publisher setup:
      git push origin v1.0.0
      ```
 
-   - or run the **Publish to npm** workflow manually with `dry_run: false`.
+   - or run the **Publish to npm** workflow manually from `master` with
+     `dry_run: false`.
 4. Confirm `npm view scholaricons` shows the new version plus
    `_npmUser.trustedPublisher` and an `attestations.provenance` block.
 
