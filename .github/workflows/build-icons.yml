@@ -14,6 +14,7 @@ name: Build & verify icons
 on:
   pull_request:
     paths:
+      - '.github/workflows/**'
       - 'svg/**'
       - 'css/base.css'
       - 'templates/**'
@@ -27,6 +28,7 @@ on:
   push:
     branches: [master]
     paths:
+      - '.github/workflows/**'
       - 'svg/**'
       - 'css/base.css'
       - 'templates/**'
