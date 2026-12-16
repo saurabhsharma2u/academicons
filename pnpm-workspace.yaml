@@ -1,4 +1,4 @@
-# pnpm workspace + build-script policies (pnpm 10/11).
+# pnpm workspace + build-script and dependency security policies (pnpm 11).
 #
 # allowBuilds controls which dependencies are allowed to run their
 # install/postinstall lifecycle scripts. pnpm disables these by default
@@ -12,3 +12,24 @@
 # Everything else is deliberately NOT allowed to run scripts.
 allowBuilds:
   ttf2woff2: true
+
+# pnpm 11 reads settings from this file (not package.json). Keep these
+# transitively-pinned packages on audited, patched releases; `pnpm audit`
+# must stay clean. Re-check these overrides when updating fantasticon/svgo
+# and remove them once upstream ranges resolve to patched versions.
+overrides:
+  brace-expansion@1: 1.1.22
+  brace-expansion@2: 2.1.8
+  css-what: 8.1.0
+  glob: 15.0.5
+  handlebars: 4.7.10
+  ip-address: 10.7.7
+  semver: 7.8.6
+  tar: 8.1.9
+
+# glob 15 is ESM/named-export only, while fantasticon/svgicons2svgfont/
+# node-gyp/cacache/rimraf still call the v7/v8 default export. This patch
+# adds a CommonJS compatibility entry point to glob 15 so the audited
+# release can be used without patching each consumer.
+patchedDependencies:
+  glob@15.0.5: patches/glob@15.0.5.patch
