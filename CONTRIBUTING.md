@@ -4,6 +4,8 @@
 
 1. Add a monochrome SVG to [`svg/`](svg/) named `<icon>.svg` (and
    `<icon>-square.svg` for the square variant, matching existing pairings).
+   Use `fill="currentColor"` and a `viewBox` starting at `0 0`. Raw Inkscape
+   exports can be cleaned across the whole folder with `pnpm run optimize:svg`.
 2. Build locally and promote the generated assets into the committed paths:
 
    ```sh

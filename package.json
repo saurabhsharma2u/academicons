@@ -22,6 +22,7 @@
     "verify:visual": "python3 scripts/visual-diff.py",
     "verify:artifacts": "node scripts/verify-artifacts.js",
     "preview": "open docs/index.html",
+    "optimize:svg": "svgo -f svg",
     "deploy": "node scripts/finalize-cutover.js",
     "verify": "pnpm run verify:codepoints && pnpm run verify:geometry && pnpm run verify:visual && pnpm run verify:artifacts",
     "update-geometry-baseline": "python3 scripts/generate-geometry-baseline.py"
@@ -39,7 +40,8 @@
   },
   "homepage": "https://github.com/saurabhsharma2u/academicons",
   "devDependencies": {
-    "@twbs/fantasticon": "^3.1.0"
+    "@twbs/fantasticon": "^3.1.0",
+    "svgo": "^4.1.0"
   },
   "overrides": {
     "tar": "7.5.22"
