@@ -11,7 +11,7 @@
    ```sh
    pnpm install        # pinned pnpm via corepack; reads pnpm-lock.yaml
    pnpm run build
-   pnpm run deploy     # promotes .build/fonts/ -> css/ + fonts/ and .build/svg/ -> icons/ + sprite.svg
+   pnpm run deploy     # promotes .build/fonts/ -> css/ + fonts/, .build/svg/ -> icons/ + sprite.svg, .build/iconify/ -> iconify.json
    ```
 
    The new icon is compiled into the font, its `.ai-<icon>` rule is emitted
@@ -35,8 +35,9 @@
    ```
 
    Commit the regenerated `css/scholaricons.css`, `css/scholaricons.min.css`,
-   `fonts/*`, `icons/*`, and `sprite.svg` together with your source changes. CI
-   compares them against a fresh build and fails the PR if they are out of sync.
+   `fonts/*`, `icons/*`, `sprite.svg`, and `iconify.json` together with your
+   source changes. CI compares them against a fresh build and fails the PR if
+   they are out of sync.
 
 ## What CI checks
 
@@ -51,11 +52,12 @@ The `build-icons.yml` GitHub Actions workflow runs on any PR or push touching
   in `baseline-geometry.json` must keep its advance width and bounding box
   within tolerance (default ±2 em units). A reshaped existing icon fails.
   Brand-new icons pass and are added to the baseline on merge.
-- **Artifact freshness** (`verify-artifacts.js`): rebuilds `.build/fonts/` and
-  `.build/svg/` and verifies the committed `css/scholaricons.css`,
-  `css/scholaricons.min.css`, `fonts/*`, `icons/*` (ESM modules, TypeScript
-  declarations, barrel), and `sprite.svg` are byte-for-byte in sync with them.
-  Run `pnpm run build && pnpm run deploy` and commit the result with your PR.
+- **Artifact freshness** (`verify-artifacts.js`): rebuilds `.build/fonts/`,
+  `.build/svg/`, and `.build/iconify/` and verifies the committed
+  `css/scholaricons.css`, `css/scholaricons.min.css`, `fonts/*`, `icons/*`
+  (ESM modules, TypeScript declarations, barrel), `sprite.svg`, and
+  `iconify.json` are byte-for-byte in sync with them. Run
+  `pnpm run build && pnpm run deploy` and commit the result with your PR.
 - **Visual shape diff** (`visual-diff.py`): reports a median/p95 shape-diff
   summary and fails the build if any common glyph exceeds the 2% threshold.
   On PRs this summary is posted as a comment for reviewers.

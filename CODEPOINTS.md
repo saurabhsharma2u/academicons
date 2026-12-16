@@ -76,18 +76,19 @@ The `build-icons.yml` workflow runs on any PR/push touching `svg/**`,
   bounding box within tolerance (default ±2 em units); a reshaped existing
   icon fails the build. Brand-new icons pass freely and are snapshotted on
   merge via `pnpm run update-geometry-baseline`.
-- **Artifact freshness** (`scripts/verify-artifacts.js`): rebuilds `.build/fonts/`
-  and `.build/svg/` and asserts the committed `css/scholaricons.css`,
-  `css/scholaricons.min.css`, `fonts/*`, `icons/*`, and `sprite.svg` match
-  byte-for-byte. PRs must run `pnpm run build && pnpm run deploy` and commit
-  regenerated artifacts with their source changes.
+- **Artifact freshness** (`scripts/verify-artifacts.js`): rebuilds `.build/fonts/`,
+  `.build/svg/`, and `.build/iconify/` and asserts the committed
+  `css/scholaricons.css`, `css/scholaricons.min.css`, `fonts/*`, `icons/*`,
+  `sprite.svg`, and `iconify.json` match byte-for-byte. PRs must run
+  `pnpm run build && pnpm run deploy` and commit regenerated artifacts with
+  their source changes.
 - **Visual shape diff** (`scripts/visual-diff.py`): renders every common glyph and
   outputs a **median / p95 shape-diff summary** plus any glyph over the 2%
   pixel-diff threshold. Exits non-zero if any common glyph exceeds the
   threshold; on PRs the summary is posted as a comment.
 - **On `master`**: if all checks pass, the docs site is deployed to the
-  `gh-pages` branch. Generated `css/`, `fonts/`, `icons/`, and `sprite.svg` are
-  already committed in the PR that changed the sources.
+  `gh-pages` branch. Generated `css/`, `fonts/`, `icons/`, `sprite.svg`, and
+  `iconify.json` are already committed in the PR that changed the sources.
 
 ## If the codepoint-parity check fails on your PR
 

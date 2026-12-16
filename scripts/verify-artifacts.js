@@ -2,11 +2,11 @@
 /**
  * Artifact freshness guard.
  *
- * Compares the freshly built output in .build/fonts/ and .build/svg/ against the
- * committed artifacts that actually ship to users: css/, fonts/, icons/ and
- * sprite.svg. Run `pnpm run build` first. Exits non-zero on any byte-level
- * drift, catching the case where CI or a contributor forgot to promote
- * regenerated assets.
+ * Compares the freshly built output in .build/fonts/, .build/svg/, and
+ * .build/iconify/ against the committed artifacts that actually ship to users:
+ * css/, fonts/, icons/, sprite.svg, and iconify.json. Run `pnpm run build`
+ * first. Exits non-zero on any byte-level drift, catching the case where CI
+ * or a contributor forgot to promote regenerated assets.
  */
 const fs = require('fs');
 const path = require('path');
@@ -14,10 +14,12 @@ const path = require('path');
 const root = path.join(__dirname, '..');
 const builtDir = path.join(root, '.build', 'fonts');
 const modernDir = path.join(root, '.build', 'svg');
+const iconifyDir = path.join(root, '.build', 'iconify');
 const fontsDir = path.join(root, 'fonts');
 const cssDir = path.join(root, 'css');
 const iconsDir = path.join(root, 'icons');
 const spritePath = path.join(root, 'sprite.svg');
+const iconifyPath = path.join(root, 'iconify.json');
 
 const FONT_FORMATS = ['ttf', 'woff', 'woff2', 'eot', 'svg'];
 const failures = [];
@@ -96,6 +98,12 @@ compare(
   spritePath
 );
 
+compare(
+  'iconify.json',
+  path.join(iconifyDir, 'scholaricons.json'),
+  iconifyPath
+);
+
 if (failures.length) {
   console.error('ARTIFACT FRESHNESS FAILED:');
   failures.forEach((f) => console.error(`  - ${f}`));
@@ -103,4 +111,4 @@ if (failures.length) {
   process.exit(1);
 }
 
-console.log('PASS: committed css/, fonts/, icons/ and sprite.svg match the fresh build.');
+console.log('PASS: committed css/, fonts/, icons/, sprite.svg and iconify.json match the fresh build.');
