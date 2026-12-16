@@ -1,8 +1,8 @@
 {
-  "name": "academicons-font",
+  "name": "scholaricons",
   "version": "2.0.0",
-  "description": "Academicons is a specialist icon font for academics. It contains icons for websites and organisations related to academia that are often missing from mainstream font packages.",
-  "main": "css/academicons.css",
+  "description": "ScholarIcons is a specialist icon font for academics. It contains icons for websites and organisations related to academia that are often missing from mainstream font packages.",
+  "main": "css/scholaricons.css",
   "files": [
     "css/",
     "fonts/",
@@ -29,16 +29,16 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/saurabhsharma2u/academicons.git"
+    "url": "git+https://github.com/saurabhsharma2u/scholaricons.git"
   },
   "keywords": [],
   "author": "Saurabh Sharma",
   "license": "OFL-1.1",
   "packageManager": "pnpm@11.22.0",
   "bugs": {
-    "url": "https://github.com/saurabhsharma2u/academicons/issues"
+    "url": "https://github.com/saurabhsharma2u/scholaricons/issues"
   },
-  "homepage": "https://github.com/saurabhsharma2u/academicons",
+  "homepage": "https://github.com/saurabhsharma2u/scholaricons",
   "devDependencies": {
     "@twbs/fantasticon": "^3.1.0",
     "svgo": "^4.1.0"

@@ -7,7 +7,7 @@ name: Build & verify icons
 #     promoted locally before committing rather than pushed back by CI).
 #   - PRs get a shape-diff summary commented on them for quick review.
 #
-# Generated artifacts (css/academicons.css, css/academicons.min.css, fonts/*)
+# Generated artifacts (css/scholaricons.css, css/scholaricons.min.css, fonts/*)
 # are derived from svg/ + codepoints.json, so any change to the sources below
 # triggers this pipeline.
 

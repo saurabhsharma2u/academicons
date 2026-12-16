@@ -7,9 +7,9 @@
  * used by CI to promote the freshly built artifacts into the paths that are
  * actually committed and shipped:
  *
- *   fonts-new/academicons.{ttf,woff,woff2,eot,svg}   -> fonts/ (same names)
- *   fonts-new/academicons.css  (assembled + fonts-new/academicons.min.css)
- *     -> css/academicons.css / css/academicons.min.css
+ *   fonts-new/scholaricons.{ttf,woff,woff2,eot,svg}   -> fonts/ (same names)
+ *   fonts-new/scholaricons.css  (assembled + fonts-new/scholaricons.min.css)
+ *     -> css/scholaricons.css / css/scholaricons.min.css
  *       with font URLs rewritten  ../fonts-new/  ->  ../fonts/
  *
  * It never runs a build itself -- callers run `pnpm run build` first, then
@@ -29,19 +29,19 @@ const failures = [];
 
 // 1) Promote each generated font format into fonts/.
 for (const ext of FORMATS) {
-  const from = path.join(srcDir, `academicons.${ext}`);
-  const to = path.join(fontsDir, `academicons.${ext}`);
+  const from = path.join(srcDir, `scholaricons.${ext}`);
+  const to = path.join(fontsDir, `scholaricons.${ext}`);
   if (!fs.existsSync(from)) {
     failures.push(`missing generated font: ${from}`);
     continue;
   }
   fs.copyFileSync(from, to);
-  console.log(`Promoted fonts/academicons.${ext} (${fs.statSync(to).size} bytes)`);
+  console.log(`Promoted fonts/scholaricons.${ext} (${fs.statSync(to).size} bytes)`);
 }
 
 // 2) Promote the assembled css (and minified variant), rewriting the font
 //    url base from the parallel dir to the real shipped dir.
-for (const [srcName, dstName] of [['academicons.css', 'academicons.css'], ['academicons.min.css', 'academicons.min.css']]) {
+for (const [srcName, dstName] of [['scholaricons.css', 'scholaricons.css'], ['scholaricons.min.css', 'scholaricons.min.css']]) {
   const from = path.join(srcDir, srcName);
   const to = path.join(cssDir, dstName);
   if (!fs.existsSync(from)) {
@@ -61,9 +61,9 @@ if (failures.length) {
 }
 
 // 3) Sanity: the promoted css must reference ../fonts/, not ../fonts-new/.
-const finalCss = fs.readFileSync(path.join(cssDir, 'academicons.css'), 'utf8');
+const finalCss = fs.readFileSync(path.join(cssDir, 'scholaricons.css'), 'utf8');
 if (finalCss.includes('../fonts-new/')) {
-  console.error('FINALIZE FAILED: css/academicons.css still references ../fonts-new/');
+  console.error('FINALIZE FAILED: css/scholaricons.css still references ../fonts-new/');
   process.exit(1);
 }
 

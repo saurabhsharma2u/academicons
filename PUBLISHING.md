@@ -1,12 +1,12 @@
 # Publishing & npm provenance
 
 This repository is the maintained replacement for the original Academicons
-project. The package is published to npm as `academicons-font`; the original
+project. The package is published to npm as `scholaricons`; the original
 `academicons` npm name remains with the discontinued upstream project.
 
-> **Current release status:** `academicons-font` `2.0.0` has not been published
+> **Current release status:** `scholaricons` `2.0.0` has not been published
 > yet. Publishing requires an npm account with access to the available
-> `academicons-font` name and a configured trusted publisher.
+> `scholaricons` name and a configured trusted publisher.
 
 ## Why provenance
 
@@ -24,7 +24,7 @@ npm can verify it against the actual workflow/commit that produced the artifact.
 - **Public package.** The published package must be public (`--access public`),
   which it is.
 - **Trusted publishing (OIDC)** is configured on npm for repository
-  `saurabhsharma2u/academicons`, workflow `publish.yml`, and the release
+  `saurabhsharma2u/scholaricons`, workflow `publish.yml`, and the release
   environment/branch. No long-lived token is required.
 - Requires `permissions.id-token: write` and `actions/setup-node` with
   `registry-url: https://registry.npmjs.org` (both are in the workflow).
@@ -44,7 +44,7 @@ npm can verify it against the actual workflow/commit that produced the artifact.
 ## Cut a release
 
 1. Ensure the repository is **public**.
-2. Configure npm **trusted publishing** for the `academicons-font` package mapping
+2. Configure npm **trusted publishing** for the `scholaricons` package mapping
    to this repository and workflow file `publish.yml`.
 3. Bump `version` in `package.json` (currently `2.0.0`) and commit it.
 4. Run the **Publish to npm** workflow manually with `dry_run: false` to verify,
@@ -58,6 +58,6 @@ npm can verify it against the actual workflow/commit that produced the artifact.
 pnpm pack --dry-run
 ```
 
-confirms the published tarball contains `css/` (`academicons.css`,
-`academicons.min.css`, `base.css`), `fonts/` (all 5 formats incl. `.woff2`),
+confirms the published tarball contains `css/` (`scholaricons.css`,
+`scholaricons.min.css`, `base.css`), `fonts/` (all 5 formats incl. `.woff2`),
 `svg/`, `README.md`, `LICENSE`, and `package.json` via the `files` allowlist.

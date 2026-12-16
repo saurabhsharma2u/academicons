@@ -6,8 +6,8 @@
  * fantasticon-based build cannot silently renumber glyphs. This script:
  *
  *   1. Reads codepoints.json  (name -> decimal codepoint)   -- the contract.
- *   2. Reads the freshly built CSS (default fonts-new/academicons.css, but
- *      override with the ACADEMICONS_BUILT_CSS env var).
+ *   2. Reads the freshly built CSS (default fonts-new/scholaricons.css, but
+ *      override with the SCHOLARICONS_BUILT_CSS env var).
  *   3. For EVERY name in the contract, asserts the built stylesheet still
  *      defines the same class at the SAME codepoint.
  *   4. Lists any newly added glyph classes (additions pass; they should be
@@ -21,8 +21,8 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.join(__dirname, '..');
-const builtCssPath = process.env.ACADEMICONS_BUILT_CSS
-  || path.join(root, 'fonts-new', 'academicons.css');
+const builtCssPath = process.env.SCHOLARICONS_BUILT_CSS
+  || path.join(root, 'fonts-new', 'scholaricons.css');
 const codepoints = require(path.join(root, 'codepoints.json')); // name -> decimal
 const baseCssPath = path.join(root, 'css', 'base.css');
 
@@ -31,7 +31,7 @@ try {
   builtCss = fs.readFileSync(builtCssPath, 'utf8');
 } catch (e) {
   console.error(`FATAL: cannot read built CSS at ${builtCssPath}.`);
-  console.error('       Did the build run? (pnpm run build). Set ACADEMICONS_BUILT_CSS to point at the assembled css.');
+  console.error('       Did the build run? (pnpm run build). Set SCHOLARICONS_BUILT_CSS to point at the assembled css.');
   process.exit(2);
 }
 

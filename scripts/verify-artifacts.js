@@ -37,14 +37,14 @@ function compare(label, builtPath, committedPath, transform) {
 
 for (const ext of FONT_FORMATS) {
   compare(
-    `fonts/academicons.${ext}`,
-    path.join(builtDir, `academicons.${ext}`),
-    path.join(fontsDir, `academicons.${ext}`)
+    `fonts/scholaricons.${ext}`,
+    path.join(builtDir, `scholaricons.${ext}`),
+    path.join(fontsDir, `scholaricons.${ext}`)
   );
 }
 
 const rewriteFontsUrl = (css) => css.replace(/\.\.\/fonts-new\//g, '../fonts/');
-for (const name of ['academicons.css', 'academicons.min.css']) {
+for (const name of ['scholaricons.css', 'scholaricons.min.css']) {
   compare(
     `css/${name}`,
     path.join(builtDir, name),
