@@ -2,5 +2,6 @@
 /test/
 node_modules/
 /fonts-new/
+/modern-new/
 .agents
 AGENTS.md

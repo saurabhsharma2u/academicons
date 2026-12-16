@@ -3,10 +3,39 @@
   "version": "1.0.0",
   "description": "ScholarIcons is a specialist icon font for academics. It contains icons for websites and organisations related to academia that are often missing from mainstream font packages.",
   "main": "css/scholaricons.css",
+  "exports": {
+    ".": "./css/scholaricons.css",
+    "./css/*": "./css/*",
+    "./fonts/*": "./fonts/*",
+    "./svg/*": "./svg/*",
+    "./icons": {
+      "types": "./icons/index.d.mts",
+      "default": "./icons/index.mjs"
+    },
+    "./icons/*.mjs": {
+      "types": "./icons/*.d.mts",
+      "default": "./icons/*.mjs"
+    },
+    "./icons/*": {
+      "types": "./icons/*.d.mts",
+      "default": "./icons/*.mjs"
+    },
+    "./sprite.svg": "./sprite.svg",
+    "./codepoints.json": "./codepoints.json",
+    "./package.json": "./package.json",
+    "./*": "./*"
+  },
+  "sideEffects": [
+    "*.css",
+    "*.svg"
+  ],
   "files": [
     "css/",
     "fonts/",
+    "icons/",
     "svg/",
+    "sprite.svg",
+    "codepoints.json",
     "README.md"
   ],
   "directories": {
@@ -16,7 +45,8 @@
     "test": "pnpm run build && pnpm run verify",
     "icons": "mkdir -p fonts-new && fantasticon",
     "build:css": "pnpm run icons && node scripts/build-css.js",
-    "build": "pnpm run build:css",
+    "build:modern": "node scripts/build-modern.js",
+    "build": "pnpm run build:css && pnpm run build:modern",
     "verify:codepoints": "node scripts/compare-classes.js",
     "verify:geometry": "python3 scripts/compare-geometry.py",
     "verify:visual": "python3 scripts/visual-diff.py",

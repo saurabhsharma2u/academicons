@@ -97,7 +97,7 @@ Workflow requirements (all present in `.github/workflows/publish.yml`):
 
 After the one-time bootstrap and trusted-publisher setup:
 
-1. Confirm committed `css/` + `fonts/` match a fresh build:
+1. Confirm committed artifacts match a fresh build:
    `pnpm run build && pnpm run deploy && pnpm run verify`.
 2. Bump `version` in `package.json` (currently `1.0.0`) and commit it via PR.
 3. Either:
@@ -124,4 +124,6 @@ npm pack --dry-run
 
 confirms the published tarball contains `css/` (`scholaricons.css`,
 `scholaricons.min.css`, `base.css`), `fonts/` (all 5 formats incl. `.woff2`),
-`svg/`, `README.md`, `LICENSE`, and `package.json` via the `files` allowlist.
+`icons/` (per-icon ESM modules + TypeScript declarations + barrel), `svg/`
+(raw SVGs), `sprite.svg`, `codepoints.json`, `README.md`, `LICENSE`, and
+`package.json` via the `files` allowlist.

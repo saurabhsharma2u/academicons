@@ -11,11 +11,12 @@
    ```sh
    pnpm install        # pinned pnpm via corepack; reads pnpm-lock.yaml
    pnpm run build
-   pnpm run deploy     # promotes fonts-new/ -> css/ + fonts/
+   pnpm run deploy     # promotes fonts-new/ -> css/ + fonts/ and modern-new/ -> icons/ + sprite.svg
    ```
 
    The new icon is compiled into the font, its `.ai-<icon>` rule is emitted
-   into `css/scholaricons.css`, and it receives the next free codepoint
+   into `css/scholaricons.css`, it is added to `icons/` (ESM + types) and
+   `sprite.svg`, and it receives the next free codepoint
    (`U+F113` and up — see [`CODEPOINTS.md`](CODEPOINTS.md)).
 3. If the icon is brand-new, snapshot its geometry and record its codepoint
    so CI has a baseline to guard:
@@ -33,9 +34,9 @@
    pnpm run verify
    ```
 
-   Commit the regenerated `css/scholaricons.css`, `css/scholaricons.min.css`, and
-   `fonts/*` together with your source changes. CI compares them against a
-   fresh build and fails the PR if they are out of sync.
+   Commit the regenerated `css/scholaricons.css`, `css/scholaricons.min.css`,
+   `fonts/*`, `icons/*`, and `sprite.svg` together with your source changes. CI
+   compares them against a fresh build and fails the PR if they are out of sync.
 
 ## What CI checks
 
@@ -51,9 +52,10 @@ The `build-icons.yml` GitHub Actions workflow runs on any PR or push touching
   within tolerance (default ±2 em units). A reshaped existing icon fails.
   Brand-new icons pass and are added to the baseline on merge.
 - **Artifact freshness** (`verify-artifacts.js`): rebuilds `fonts-new/` and
-  verifies the committed `css/scholaricons.css`, `css/scholaricons.min.css`, and
-  `fonts/*` are byte-for-byte in sync with it. Run `pnpm run build && pnpm run
-  deploy` and commit the result with your PR.
+  `modern-new/` and verifies the committed `css/scholaricons.css`,
+  `css/scholaricons.min.css`, `fonts/*`, `icons/*` (ESM modules, TypeScript
+  declarations, barrel), and `sprite.svg` are byte-for-byte in sync with them.
+  Run `pnpm run build && pnpm run deploy` and commit the result with your PR.
 - **Visual shape diff** (`visual-diff.py`): reports a median/p95 shape-diff
   summary and fails the build if any common glyph exceeds the 2% threshold.
   On PRs this summary is posted as a comment for reviewers.
@@ -75,5 +77,5 @@ The `build-icons.yml` GitHub Actions workflow runs on any PR or push touching
 
 The `Protect master` ruleset requires changes to land through a PR with the
 `Build + codepoint + shape verification` status check passing. Generated
-`css/` and `fonts/` artifacts are therefore promoted locally before committing
-rather than pushed back to `master` by CI.
+`css/`, `fonts/`, `icons/`, and `sprite.svg` artifacts are therefore promoted
+locally before committing rather than pushed back to `master` by CI.
