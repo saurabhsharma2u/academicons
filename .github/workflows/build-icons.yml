@@ -2,8 +2,10 @@ name: Build & verify icons
 
 # Keeps the fantasticon pipeline from regressing after cutover:
 #   - Every build must preserve the codepoint contract in codepoints.json.
+#   - Every PR must include regenerated css/ + fonts/ matching a fresh build
+#     (the master branch ruleset requires merges through a PR, so artifacts are
+#     promoted locally before committing rather than pushed back by CI).
 #   - PRs get a shape-diff summary commented on them for quick review.
-#   - Commits on master that pass are promoted (css/ + fonts/) back into the repo.
 #
 # Generated artifacts (css/academicons.css, css/academicons.min.css, fonts/*)
 # are derived from svg/ + codepoints.json, so any change to the sources below
@@ -15,6 +17,8 @@ on:
       - 'svg/**'
       - 'css/base.css'
       - 'templates/**'
+      - 'scripts/**'
+      - 'docs/**'
       - '.fantasticonrc.js'
       - 'codepoints.json'
       - 'package.json'
@@ -26,22 +30,22 @@ on:
       - 'svg/**'
       - 'css/base.css'
       - 'templates/**'
+      - 'scripts/**'
+      - 'docs/**'
       - '.fantasticonrc.js'
       - 'codepoints.json'
       - 'package.json'
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
-    # NOTE: The commit-back job (below) pushes generated css/academicons.css,
-    # css/academicons.min.css and fonts/* -- none of which match this paths
-    # filter. That is the guard that prevents a self-trigger loop: the bot's
-    # own push to master cannot re-run this workflow. The only workflow file
-    # change that retargets this is edited by a contributor PR, which lands
-    # via merge (covered by pull_request), not the bot's auto-commit.
 
 permissions:
-  contents: write        # commit-back of generated css/fonts on master (bot)
+  contents: write        # deploy-pages pushes to gh-pages
   pull-requests: write   # post the shape-diff summary as a PR comment
   issues: write          # issue-comment endpoint shares with PR comments
+
+concurrency:
+  group: build-icons-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   verify:
@@ -75,6 +79,12 @@ jobs:
       - name: Build fonts + css (fantasticon + assemble)
         run: pnpm run build
 
+      - name: Committed css/ + fonts/ freshness vs fresh build (required)
+        id: artifacts
+        run: pnpm run verify:artifacts
+        # Fails when a PR forgets to run `pnpm run deploy` and commit the
+        # regenerated css/ + fonts/ artifacts alongside its source change.
+
       - name: Codepoint / class-name parity vs codepoints.json (required)
         id: parity
         run: node scripts/compare-classes.js
@@ -95,11 +105,13 @@ jobs:
         if: github.event_name == 'pull_request' && always() && steps.visual.outcome == 'success'
         uses: actions/github-script@v9
         env:
+          ARTIFACTS: ${{ steps.artifacts.outcome }}
           PARITY: ${{ steps.parity.outcome }}
           GEOMETRY: ${{ steps.geometry.outcome }}
         with:
           script: |
             const fs = require('fs');
+            const artifactsResult = process.env.ARTIFACTS === 'success' ? 'PASS' : '**FAIL**';
             const parityResult = process.env.PARITY === 'success' ? 'PASS' : '**FAIL**';
             const geoResult = process.env.GEOMETRY === 'success' ? 'PASS' : '**FAIL**';
             const log = fs.existsSync('visual-diff.log')
@@ -108,6 +120,10 @@ jobs:
             const body = [
               '## Icon build verification',
               '',
+              `- **Committed artifact freshness:** ${artifactsResult}`,
+              '  ' + (process.env.ARTIFACTS === 'success'
+                ? 'Committed css/ + fonts/ match a fresh build of the sources.'
+                : '**Out of sync** — run `pnpm run build && pnpm run deploy` and commit the regenerated assets.'),
               `- **Codepoint/class contract:** ${parityResult}`,
               '  ' + (process.env.PARITY === 'success'
                 ? 'Existing icons keep their class + codepoint. Additions allowed.'
@@ -131,6 +147,7 @@ jobs:
       - name: Summarize in the job summary
         run: |
           echo "## Icon build verification" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Artifact freshness: ${{ steps.artifacts.outcome }}" >> "$GITHUB_STEP_SUMMARY"
           echo "- Codepoint/class contract: ${{ steps.parity.outcome }}" >> "$GITHUB_STEP_SUMMARY"
           echo "- Geometry contract: ${{ steps.geometry.outcome }}" >> "$GITHUB_STEP_SUMMARY"
           if [ -f visual-diff.log ]; then
@@ -140,62 +157,10 @@ jobs:
             echo '```' >> "$GITHUB_STEP_SUMMARY"
           fi
 
-  commit-back:
-    name: Commit regenerated css + fonts
-    # Runs only after `verify` passes on a direct push to the default branch.
-    # Author guard: if the triggering commit was itself the bot's own auto-commit
-    # (defensive; normally the paths filter already prevents that), skip to
-    # guarantee no re-run loop.
-    if: github.ref == 'refs/heads/master' && github.event_name == 'push' && github.actor != 'github-actions[bot]'
-    needs: verify
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          fetch-depth: 1
-
-      - uses: pnpm/action-setup@v6
-        with:
-          version: 11.22.0
-          run_install: false
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: pnpm
-
-      - name: Install Node deps
-        run: pnpm install --frozen-lockfile
-
-      - name: Rebuild to guarantee reproducibility
-        run: pnpm run build
-
-      - name: Promote build output into css/ and fonts/
-        run: node scripts/finalize-cutover.js
-
-      - name: Commit regenerated artifacts (skip if nothing changed)
-        id: commit
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add css/academicons.css css/academicons.min.css fonts/
-          if git diff --cached --quiet; then
-            echo "nothing to commit"
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          else
-            git commit -m "chore(icons): rebuild css/ and fonts/ from svg sources"
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Push
-        if: steps.commit.outputs.changed == 'true'
-        run: git push origin HEAD:master
-
   deploy-pages:
     name: Deploy website to gh-pages branch (zero artifacts)
     if: github.ref == 'refs/heads/master' && github.event_name == 'push' && github.actor != 'github-actions[bot]'
-    needs: [verify, commit-back]
+    needs: verify
     runs-on: ubuntu-latest
     permissions:
       contents: write

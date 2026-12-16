@@ -31,7 +31,7 @@ try {
   builtCss = fs.readFileSync(builtCssPath, 'utf8');
 } catch (e) {
   console.error(`FATAL: cannot read built CSS at ${builtCssPath}.`);
-  console.error('       Did the build run? (npm run build). Set ACADEMICONS_BUILT_CSS to point at the assembled css.');
+  console.error('       Did the build run? (pnpm run build). Set ACADEMICONS_BUILT_CSS to point at the assembled css.');
   process.exit(2);
 }
 

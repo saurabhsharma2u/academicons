@@ -9,9 +9,9 @@ shift icon metrics.
 
 Run this ONLY when you are *deliberately* redesigning an icon (or adding a
 new one) and want its new geometry to become the accepted baseline:
-    npm run update-geometry-baseline
+    pnpm run update-geometry-baseline
 
-It rebuilds nothing itself -- run `npm run build` first, then this script.
+It rebuilds nothing itself -- run `pnpm run build` first, then this script.
 """
 import json
 import os

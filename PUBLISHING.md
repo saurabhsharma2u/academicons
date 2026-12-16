@@ -1,12 +1,12 @@
-# Publishing & npm provenance (prep — not live)
+# Publishing & npm provenance
 
-This package is published to npm. This page documents the **prepared but not yet
-enabled** provenance workflow so that a future release is cryptographically tied
-to the specific GitHub Actions run + commit that built it.
+This repository is the maintained replacement for the original Academicons
+project. The package is published to npm as `academicons-font`; the original
+`academicons` npm name remains with the discontinued upstream project.
 
-> **Status: NOT LIVE.** Nothing here has been configured on GitHub or npm yet,
-> and the publish workflow is deliberately inert. Do not cut a release based on
-> it until [Activate a real release](#activate-a-real-release) is followed.
+> **Current release status:** `academicons-font` `2.0.0` has not been published
+> yet. Publishing requires an npm account with access to the available
+> `academicons-font` name and a configured trusted publisher.
 
 ## Why provenance
 
@@ -16,70 +16,48 @@ repo's CI. It works via **trusted publishing with OIDC**: GitHub Actions request
 a short-lived OIDC token, exchanges it at npm's trusted-publishing endpoint, and
 npm can verify it against the actual workflow/commit that produced the artifact.
 
-## Requirements / caveats (current as of 2026)
+## Requirements / caveats
 
 - **Public repo.** npm only generates provenance for packages published from
-  **public** source repositories. This repo is currently **private**, so
-  provenance cannot be emitted until it is made public.
+  **public** source repositories. Make this repository public before cutting a
+  release.
 - **Public package.** The published package must be public (`--access public`),
   which it is.
-- **Trusted publishing (OIDC)** is the mechanism. npm also honors a legacy
-  `--provenance` flag, but with trusted publishing it is emitted automatically —
-  the workflow still passes the flag for explicit library compatibility.
-- **No long-lived token required.** `pnpm publish` exchanges the Actions OIDC
-  token for a short-lived npm token; a static `NPM_TOKEN` secret is not needed
-  when trusted publishing is configured, and only used as a fallback.
-- Requires `permissions.id-token: write` *and* `actions/setup-node` with
-  `registry-url: https://registry.npmjs.org` (both are already in the workflow).
+- **Trusted publishing (OIDC)** is configured on npm for repository
+  `saurabhsharma2u/academicons`, workflow `publish.yml`, and the release
+  environment/branch. No long-lived token is required.
+- Requires `permissions.id-token: write` and `actions/setup-node` with
+  `registry-url: https://registry.npmjs.org` (both are in the workflow).
 
 ## What exists now
 
-- `.github/workflows/publish.yml` — a **draft, disabled** publish workflow:
+- `.github/workflows/publish.yml` — **active** release workflow:
+  - triggers on `v*` tag pushes and manual `workflow_dispatch` (whose
+    `dry_run` input defaults to `true`),
+  - installs pnpm/Node/Python deps with the frozen lockfile,
+  - builds and verifies codepoint / geometry / visual contracts,
+  - promotes `fonts-new/` → `css/` + `fonts/` and fails if the committed
+    artifacts are out of sync with the fresh build,
+  - runs `pnpm publish --dry-run --access public` for manual dry runs and
+    `pnpm publish --provenance --access public` for real publishes.
 
-  - triggers on `workflow_dispatch` only, with a `dry_run` input that **defaults
-    to true** (a real publish requires someone to explicitly set `dry_run: false`),
-  - the tag-push trigger is present only as a comment (`v*`),
-  - the `Publish to npm` step is gated behind `if: false` — so it can never run,
-  - grants `id-token: write` (with `contents: read`), plus
-    `actions/setup-node` with `registry-url: https://registry.npmjs.org`,
-  - builds via `pnpm`, promotes `fonts-new/` → `css/`/`fonts/`, then
-    `pnpm publish --provenance --access public`.
+## Cut a release
 
-  It will not publish anything regardless of inputs.
+1. Ensure the repository is **public**.
+2. Configure npm **trusted publishing** for the `academicons-font` package mapping
+   to this repository and workflow file `publish.yml`.
+3. Bump `version` in `package.json` (currently `2.0.0`) and commit it.
+4. Run the **Publish to npm** workflow manually with `dry_run: false` to verify,
+   or push a matching tag (`git tag v2.0.0 && git push origin v2.0.0`).
+5. Confirm npm registry metadata shows `_npmUser.trustedPublisher` and an
+   `attestations.provenance` block.
 
-## Activate a real release
-
-When you actually want to cut a release **and** you have made the repo public:
-
-1. Make the repo **public** (required for provenance; still required even though
-   the package itself is public).
-2. Configure npm **trusted publishing** for the `academicons` package mapping to
-   this repository (GitHub: `saurabhsharma2u/academicons`), the branch,
-   GitHub environment, and the `.github/workflows/publish.yml` basename.
-3. Review `.github/workflows/publish.yml` and:
-   - uncomment the `push: tags: ['v*']` trigger (or keep `workflow_dispatch`),
-   - flip the publish step's `if: false` → `if: true` (or replace with a
-     `dry_run == 'false'` guard),
-   - remove the temporary SAFETY step if it still references a placeholder.
-4. Run the workflow with `dry_run: false`. Confirm npm registry metadata then
-   shows `_npmUser.trustedPublisher` and an `attestations.provenance` block.
-
-Do **not** do the above until all three are true: repo public, trusted publishing
-configured, and the workflow reviewed.
-
-## Taking it even further (optional)
-
-- **cdnjs / jsdelivr / unpkg:** the npm tarball is what these CDNs serve from the
-  registry; `npm pack --dry-run` (below) confirms exactly what ships.
-- **GitHub release provenance**: separate feature — attach the npm provenance to
-  a GitHub release for end-to-end SLSA.
-
-## Appendix — what the tarball contains
+## Tarball contents
 
 ```sh
 pnpm pack --dry-run
 ```
 
-confirms the published tarball = `css/` (`academicons.css`, `.min.css`,
-`base.css`), `fonts/` (all 5 formats incl. `.woff2`), `svg/`, `README.md`,
-`package.json` (the `files` allowlist in `package.json`).
+confirms the published tarball contains `css/` (`academicons.css`,
+`academicons.min.css`, `base.css`), `fonts/` (all 5 formats incl. `.woff2`),
+`svg/`, `README.md`, `LICENSE`, and `package.json` via the `files` allowlist.

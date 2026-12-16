@@ -25,8 +25,7 @@ Private Use Area (PUA). Codepoints are allocated in one of two ranges:
 ## Current high-water mark
 
 The highest codepoint allocated so far is **`U+F112`** *(decimal 61714)*,
-assigned to the 12 `preregistered-*` variants added in the fantasticon
-pipeline migration:
+assigned to the new icons added after the fantasticon pipeline migration:
 
 | Icon class | Codepoint |
 |------------|-----------|
@@ -44,12 +43,10 @@ pipeline migration:
 | `ai-preregistered-tc`             | `U+F10C` |
 | `ai-software-heritage`            | `U+F10D` |
 | `ai-software-heritage-square`     | `U+F10E` |
-
-| `ai-openalex`                         | `U+F10F` |
-| `ai-openalex-square`                  | `U+F110` |
-
-| `ai-wikidata`                         | `U+F111` |
-| `ai-wikidata-square`                  | `U+F112` |
+| `ai-openalex`                     | `U+F10F` |
+| `ai-openalex-square`              | `U+F110` |
+| `ai-wikidata`                     | `U+F111` |
+| `ai-wikidata-square`              | `U+F112` |
 
 The next free codepoint for the **first** new icon added after this document
 is **`U+F113`**.
@@ -60,7 +57,7 @@ is **`U+F113`**.
    `<icon>-square.svg` for the square variant, matching the existing pairings).
 2. Run `pnpm run build` — the new icon is added to the font, its
    `content`/`.ai-<icon>` rule is emitted into the assembled CSS, and it
-   receives the next free codepoint (`U+F10D` and up).
+   receives the next free codepoint (`U+F113` and up).
 3. Update the high-water-mark table above so the next contributor knows where
    to continue.
 
@@ -79,14 +76,17 @@ The `build-icons.yml` workflow runs on any PR/push touching `svg/**`,
   bounding box within tolerance (default ±2 em units); a reshaped existing
   icon fails the build. Brand-new icons pass freely and are snapshotted on
   merge via `pnpm run update-geometry-baseline`.
+- **Artifact freshness** (`scripts/verify-artifacts.js`): rebuilds `fonts-new/`
+  and asserts the committed `css/academicons.css`, `css/academicons.min.css`,
+  and `fonts/*` match byte-for-byte. PRs must run `pnpm run build && pnpm run
+  deploy` and commit regenerated artifacts with their source changes.
 - **Visual shape diff** (`scripts/visual-diff.py`): renders every common glyph and
   outputs a **median / p95 shape-diff summary** plus any glyph over the 2%
-  pixel-diff threshold. On PRs this summary is posted as a comment so reviewers
-  see it without pulling the branch.
-- **On `master`**: if all checks pass, the regenerated `css/academicons.css`,
-  `css/academicons.min.css`, and `fonts/*` are committed back to the repo
-  automatically (via `scripts/finalize-cutover.js`, which rewrites font URLs
-  `../fonts-new/` → `../fonts/`).
+  pixel-diff threshold. Exits non-zero if any common glyph exceeds the
+  threshold; on PRs the summary is posted as a comment.
+- **On `master`**: if all checks pass, the docs site is deployed to the
+  `gh-pages` branch. Generated `css/` + `fonts/` are already committed in the
+  PR that changed the sources.
 
 ## If the codepoint-parity check fails on your PR
 
@@ -96,8 +96,8 @@ that already exists — never ignore it. Resume it only by restoring parity:
 1. Read the failure output. It names each `MISSING` (class disappeared) or
    `CODEPOINT CHANGED` (renumbered) icon.
 2. If you have a new icon that bumped into an existing codepoint, **free its
-   slot**: allocate it the next free codepoint (`U+F10D` and up) by re-accounting
-   in `codepoints.json` / the CODEPOINTS table, then rebuild.
+   slot**: allocate it the next free codepoint (`U+F113` and up) by
+   re-accounting in `codepoints.json` / the CODEPOINTS table, then rebuild.
 3. If an existing icon was accidentally deleted or its SVG edited, restore it
    and rebuild.
 4. Re-run `pnpm run build` locally, then `node scripts/compare-classes.js` until it

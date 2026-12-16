@@ -1,5 +1,5 @@
 {
-  "name": "academicons",
+  "name": "academicons-font",
   "version": "2.0.0",
   "description": "Academicons is a specialist icon font for academics. It contains icons for websites and organisations related to academia that are often missing from mainstream font packages.",
   "main": "css/academicons.css",
@@ -13,16 +13,17 @@
     "doc": "docs"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "pnpm run build && pnpm run verify",
     "icons": "mkdir -p fonts-new && fantasticon",
     "build:css": "pnpm run icons && node scripts/build-css.js",
     "build": "pnpm run build:css",
     "verify:codepoints": "node scripts/compare-classes.js",
     "verify:geometry": "python3 scripts/compare-geometry.py",
     "verify:visual": "python3 scripts/visual-diff.py",
+    "verify:artifacts": "node scripts/verify-artifacts.js",
     "preview": "open docs/index.html",
     "deploy": "node scripts/finalize-cutover.js",
-    "verify": "pnpm run verify:codepoints && pnpm run verify:geometry && pnpm run verify:visual",
+    "verify": "pnpm run verify:codepoints && pnpm run verify:geometry && pnpm run verify:visual && pnpm run verify:artifacts",
     "update-geometry-baseline": "python3 scripts/generate-geometry-baseline.py"
   },
   "repository": {

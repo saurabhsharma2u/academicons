@@ -12,7 +12,7 @@
  *     -> css/academicons.css / css/academicons.min.css
  *       with font URLs rewritten  ../fonts-new/  ->  ../fonts/
  *
- * It never runs a build itself -- callers run `npm run build` first, then
+ * It never runs a build itself -- callers run `pnpm run build` first, then
  * this script. Idempotent: safe to re-run, fails loudly if anything is off.
  */
 const fs = require('fs');
