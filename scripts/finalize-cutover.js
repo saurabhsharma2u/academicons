@@ -12,6 +12,7 @@
  *     -> css/scholaricons.css / css/scholaricons.min.css
  *   .build/svg/icons/*.mjs  -> icons/ (ESM modules + index.mjs + declarations)
  *   .build/svg/sprite.svg   -> sprite.svg
+ *   .build/iconify/scholaricons.json -> iconify.json
  *
  * It never runs a build itself -- callers run `pnpm run build` first, then
  * this script. Idempotent: safe to re-run, fails loudly if anything is off.
@@ -24,8 +25,10 @@ const srcDir = path.join(root, '.build', 'fonts');
 const fontsDir = path.join(root, 'fonts');
 const cssDir = path.join(root, 'css');
 const modernSrcDir = path.join(root, '.build', 'svg');
+const iconifySrcDir = path.join(root, '.build', 'iconify');
 const iconsDir = path.join(root, 'icons');
 const spritePath = path.join(root, 'sprite.svg');
+const iconifyPath = path.join(root, 'iconify.json');
 
 const FORMATS = ['ttf', 'woff', 'woff2', 'eot', 'svg'];
 
@@ -76,6 +79,15 @@ if (!fs.existsSync(modernSpriteSrc)) {
   console.log(`Promoted sprite.svg (${fs.statSync(spritePath).size} bytes)`);
 }
 
+// 4) Promote the generated Iconify JSON collection.
+const iconifySrc = path.join(iconifySrcDir, 'scholaricons.json');
+if (!fs.existsSync(iconifySrc)) {
+  failures.push(`missing generated iconify collection: ${iconifySrc}`);
+} else {
+  fs.copyFileSync(iconifySrc, iconifyPath);
+  console.log(`Promoted iconify.json (${fs.statSync(iconifyPath).size} bytes)`);
+}
+
 if (failures.length) {
   console.error('FINALIZE FAILED:');
   failures.forEach((f) => console.error('  - ' + f));
@@ -89,4 +101,4 @@ if (!finalCss.includes('../fonts/') || finalCss.includes('.build/')) {
   process.exit(1);
 }
 
-console.log('\nFinalized. Ready to commit css/, fonts/, icons/ and sprite.svg.');
+console.log('\nFinalized. Ready to commit css/, fonts/, icons/, sprite.svg and iconify.json.');

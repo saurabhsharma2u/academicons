@@ -72,8 +72,17 @@ contains every icon as a `<symbol id="ai-<name>">`:
 </svg>
 ```
 
-All generated surfaces (`css/`, `fonts/`, `icons/`, `sprite.svg`) are committed
-and verified against a fresh build in CI.
+### Iconify JSON
+
+An Iconify JSON collection (`iconify.json`) is shipped with prefix
+`scholaricons` for UnoCSS, Tailwind, and Iconify utilities:
+
+```js
+import scholaricons from 'scholaricons/iconify.json' with { type: 'json' };
+```
+
+All generated surfaces (`css/`, `fonts/`, `icons/`, `sprite.svg`, `iconify.json`)
+are committed and verified against a fresh build in CI.
 
 ## Requesting new icons
 
@@ -94,13 +103,14 @@ pnpm run build
 node scripts/finalize-cutover.js   # pnpm run deploy
 ```
 
-The build compiles the font/CSS into `.build/fonts/` and generates the modern
-SVG-first surface into `.build/svg/`. `node scripts/finalize-cutover.js` (or
-`pnpm run deploy`) promotes them into the committed `fonts/`, `css/`, `icons/`,
-and `sprite.svg` paths that the package ships. `pnpm run verify` confirms all
-committed artifacts match a fresh build. See [CONTRIBUTING.md](CONTRIBUTING.md)
-and [CODEPOINTS.md](CODEPOINTS.md) for details on the build pipeline and
-codepoint allocation.
+The build compiles the font/CSS into `.build/fonts/`, the modern SVG-first
+surface into `.build/svg/`, and the Iconify collection into `.build/iconify/`.
+`node scripts/finalize-cutover.js` (or `pnpm run deploy`) promotes them into
+the committed `fonts/`, `css/`, `icons/`, `sprite.svg`, and `iconify.json`
+paths that the package ships. `pnpm run verify` confirms all committed
+artifacts match a fresh build. See [CONTRIBUTING.md](CONTRIBUTING.md) and
+[CODEPOINTS.md](CODEPOINTS.md) for details on the build pipeline and codepoint
+allocation.
 
 ## License
 

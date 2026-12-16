@@ -463,7 +463,8 @@
       border-color: var(--accent);
       box-shadow: 0 0 0 3px var(--accent-soft);
     }
-    .size-control {
+    .size-control,
+    .copy-control {
       display: flex;
       align-items: center;
       gap: 0.3rem;
@@ -472,10 +473,12 @@
       font-size: 0.76rem;
       font-weight: 650;
     }
-    .size-control > span {
+    .size-control > span,
+    .copy-control > span {
       margin: 0 0.2rem 0 0.35rem;
     }
-    .size-btn {
+    .size-btn,
+    .copy-btn {
       min-width: 38px;
       height: 34px;
       padding: 0 0.55rem;
@@ -488,11 +491,13 @@
       cursor: pointer;
       transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
     }
-    .size-btn:hover {
+    .size-btn:hover,
+    .copy-btn:hover {
       border-color: var(--accent);
       color: var(--accent);
     }
-    .size-btn.active {
+    .size-btn.active,
+    .copy-btn.active {
       border-color: transparent;
       background: var(--accent);
       color: var(--accent-contrast);
@@ -773,6 +778,13 @@ import { googleScholar } from 'scholaricons/icons';</code></pre>
           </svg>
           <input type="search" id="search" placeholder="Filter icons by name… (press /)" autocomplete="off" spellcheck="false" aria-label="Filter icons by name">
         </div>
+        <div class="copy-control" role="group" aria-label="Copy format">
+          <span>Copy</span>
+          <button type="button" class="copy-btn active" data-format="class" aria-pressed="true">Class</button>
+          <button type="button" class="copy-btn" data-format="iconify" aria-pressed="false">Iconify</button>
+          <button type="button" class="copy-btn" data-format="esm" aria-pressed="false">ESM</button>
+          <button type="button" class="copy-btn" data-format="svg" aria-pressed="false">SVG</button>
+        </div>
         <div class="size-control" role="group" aria-label="Icon preview size">
           <span>Preview size</span>
           <button type="button" class="size-btn" data-size="24" aria-pressed="false">24</button>
@@ -799,6 +811,7 @@ import { googleScholar } from 'scholaricons/icons';</code></pre>
         <a href="https://github.com/saurabhsharma2u/scholaricons/blob/master/CONTRIBUTING.md" target="_blank" rel="noopener">Contributing</a>
         <a href="https://github.com/saurabhsharma2u/scholaricons/blob/master/CODEPOINTS.md" target="_blank" rel="noopener">Codepoints</a>
         <a href="sprite.svg" target="_blank" rel="noopener">SVG sprite</a>
+        <a href="iconify.json" target="_blank" rel="noopener">Iconify JSON</a>
         <a href="https://www.npmjs.com/package/scholaricons" target="_blank" rel="noopener">npm</a>
       </nav>
     </div>
@@ -816,7 +829,26 @@ import { googleScholar } from 'scholaricons/icons';</code></pre>
     const emptyMessage = document.getElementById('emptyMessage');
     const toast = document.getElementById('toast');
     let allIcons = [];
+    let copyFormat = 'class';
+    const svgCache = new Map();
     let toastTimer = null;
+
+    function toCamelCase(name) {
+      return name.replace(/-([a-z0-9])/g, (_, ch) => ch.toUpperCase());
+    }
+
+    function getCopyPreview(name) {
+      switch (copyFormat) {
+        case 'iconify':
+          return `scholaricons:${name}`;
+        case 'esm':
+          return `import ${toCamelCase(name)} from 'scholaricons/icons/${name}';`;
+        case 'svg':
+          return `svg/${name}.svg`;
+        default:
+          return `ai ai-${name}`;
+      }
+    }
 
     function formatCodepoint(value) {
       return 'U+' + Number(value).toString(16).toUpperCase().padStart(4, '0');
@@ -846,8 +878,9 @@ import { googleScholar } from 'scholaricons/icons';</code></pre>
 
       grid.innerHTML = icons.map(({ name, codepoint }) => {
         const safeName = escapeHtml(name);
+        const safeTitle = escapeHtml(getCopyPreview(name));
         return `
-        <button type="button" class="icon-card" data-class="ai ai-${safeName}" title="Copy &quot;ai ai-${safeName}&quot;">
+        <button type="button" class="icon-card" data-name="${safeName}" data-class="ai ai-${safeName}" title="Copy &quot;${safeTitle}&quot;">
           <span class="icon-preview"><i class="ai ai-${safeName}" aria-hidden="true"></i></span>
           <span class="icon-name">${safeName}</span>
           <span class="icon-code">${formatCodepoint(codepoint)}</span>
@@ -863,7 +896,7 @@ import { googleScholar } from 'scholaricons/icons';</code></pre>
       toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
     }
 
-    async function copyText(text) {
+    async function copyText(text, label) {
       try {
         await navigator.clipboard.writeText(text);
       } catch (err) {
@@ -876,7 +909,26 @@ import { googleScholar } from 'scholaricons/icons';</code></pre>
         document.execCommand('copy');
         textarea.remove();
       }
-      showToast(`Copied "${text}" to clipboard`);
+      showToast(label ? `Copied ${label} to clipboard` : `Copied "${text}" to clipboard`);
+    }
+
+    async function copyIcon(name) {
+      if (copyFormat !== 'svg') {
+        return copyText(getCopyPreview(name));
+      }
+      try {
+        let svg = svgCache.get(name);
+        if (!svg) {
+          const resp = await fetch(`svg/${encodeURIComponent(name)}.svg`);
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          svg = await resp.text();
+          svgCache.set(name, svg);
+        }
+        await copyText(svg.trim(), `${name}.svg`);
+      } catch (err) {
+        console.error('Failed to load SVG:', err);
+        showToast(`Unable to load ${name}.svg`);
+      }
     }
 
     async function loadVersion() {
@@ -916,7 +968,7 @@ import { googleScholar } from 'scholaricons/icons';</code></pre>
 
     grid.addEventListener('click', (event) => {
       const card = event.target.closest('.icon-card');
-      if (card) copyText(card.dataset.class);
+      if (card) copyIcon(card.dataset.name);
     });
 
     document.addEventListener('click', (event) => {
@@ -930,6 +982,20 @@ import { googleScholar } from 'scholaricons/icons';</code></pre>
         ? allIcons.filter(({ name }) => name.toLowerCase().includes(query))
         : allIcons;
       renderGrid(filtered);
+    });
+
+    document.querySelectorAll('.copy-btn').forEach((button) => {
+      button.addEventListener('click', () => {
+        copyFormat = button.dataset.format;
+        document.querySelectorAll('.copy-btn').forEach((btn) => {
+          const active = btn === button;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-pressed', String(active));
+        });
+        grid.querySelectorAll('.icon-card').forEach((card) => {
+          card.title = `Copy "${getCopyPreview(card.dataset.name)}"`;
+        });
+      });
     });
 
     document.querySelectorAll('.size-btn').forEach((button) => {

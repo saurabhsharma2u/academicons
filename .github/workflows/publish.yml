@@ -16,8 +16,8 @@ name: Publish to npm
 # the GITHUB_TOKEN in .git/config. The build/verification job has no OIDC
 # permission, and the publish job gets id-token: write but never installs or
 # builds dependencies — it only publishes the already-verified, committed
-# package contents (css/, fonts/, icons/, svg/, sprite.svg, codepoints.json,
-# README.md) from the tagged checkout.
+# package contents (css/, fonts/, icons/, svg/, sprite.svg, iconify.json,
+# codepoints.json, README.md) from the tagged checkout.
 on:
   workflow_dispatch:
     inputs:

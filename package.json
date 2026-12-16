@@ -21,6 +21,7 @@
       "default": "./icons/*.mjs"
     },
     "./sprite.svg": "./sprite.svg",
+    "./iconify.json": "./iconify.json",
     "./codepoints.json": "./codepoints.json",
     "./package.json": "./package.json",
     "./*": "./*"
@@ -35,6 +36,7 @@
     "icons/",
     "svg/",
     "sprite.svg",
+    "iconify.json",
     "codepoints.json",
     "README.md"
   ],
@@ -46,7 +48,8 @@
     "icons": "mkdir -p .build/fonts && fantasticon",
     "build:css": "pnpm run icons && node scripts/build-css.js",
     "build:modern": "node scripts/build-modern.js",
-    "build": "pnpm run build:css && pnpm run build:modern",
+    "build:iconify": "node scripts/build-iconify.js",
+    "build": "pnpm run build:css && pnpm run build:modern && pnpm run build:iconify",
     "verify:codepoints": "node scripts/compare-classes.js",
     "verify:geometry": "python3 scripts/compare-geometry.py",
     "verify:visual": "python3 scripts/visual-diff.py",
