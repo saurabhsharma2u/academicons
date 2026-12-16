@@ -1,12 +1,12 @@
 # Publishing & npm provenance
 
 This repository is the maintained replacement for the original Academicons
-project. The package is published to npm as `academicons`.
+project. The package is published to npm as `academicons-font`; the original
+`academicons` npm name remains with the discontinued upstream project.
 
-> **Current release status:** the fork's `2.0.0` release has not been published
-> yet. npm still serves `1.9.5` from the original `jpswalsh/academicons`
-> repository. Publishing `2.0.0` requires access to the `academicons` package
-> on npm (transfer or maintainer access) and a configured trusted publisher.
+> **Current release status:** `academicons-font` `2.0.0` has not been published
+> yet. Publishing requires an npm account with access to the available
+> `academicons-font` name and a configured trusted publisher.
 
 ## Why provenance
 
@@ -44,7 +44,7 @@ npm can verify it against the actual workflow/commit that produced the artifact.
 ## Cut a release
 
 1. Ensure the repository is **public**.
-2. Configure npm **trusted publishing** for the `academicons` package mapping
+2. Configure npm **trusted publishing** for the `academicons-font` package mapping
    to this repository and workflow file `publish.yml`.
 3. Bump `version` in `package.json` (currently `2.0.0`) and commit it.
 4. Run the **Publish to npm** workflow manually with `dry_run: false` to verify,

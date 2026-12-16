@@ -2,6 +2,11 @@
 
 Academicons is a specialist icon font for academics. It contains icons for websites and organisations related to academia that are often missing from mainstream font packages. It can be used by itself, but its primary purpose is to be used as a supplementary package alongside a larger icon set.
 
+> **Package name:** this maintained fork is published to npm as
+> [`academicons-font`](https://www.npmjs.com/package/academicons-font). The
+> original `academicons` npm name remains with the upstream project (last
+> published as `1.9.5`), which is discontinued.
+
 > **Thank you, [James Walsh](https://github.com/jpswalsh), for creating the original [Academicons](https://github.com/jpswalsh/academicons) project.** This repository builds on his work with a modernised build pipeline and continued icon contributions.
 
 ## Installation
@@ -9,7 +14,7 @@ Academicons is a specialist icon font for academics. It contains icons for websi
 ### pnpm
 
 ```sh
-pnpm add academicons
+pnpm add academicons-font
 ```
 
 ### Manual
