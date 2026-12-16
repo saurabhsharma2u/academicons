@@ -748,9 +748,9 @@
         <div class="snippet">
           <div class="snippet-bar">
             <span>ESM / SVG usage</span>
-            <button type="button" class="copy-btn" data-copy="import orcid from '@scholaricons/icons/icons/orcid';">Copy</button>
+            <button type="button" class="copy-btn" data-copy="import orcid from '@scholaricons/icons/orcid';">Copy</button>
           </div>
-          <pre><code>import orcid from '@scholaricons/icons/icons/orcid';
+          <pre><code>import orcid from '@scholaricons/icons/orcid';
 import { googleScholar } from '@scholaricons/icons/icons';</code></pre>
         </div>
         <div class="install-meta">
@@ -842,7 +842,7 @@ import { googleScholar } from '@scholaricons/icons/icons';</code></pre>
         case 'iconify':
           return `scholaricons:${name}`;
         case 'esm':
-          return `import ${toCamelCase(name)} from '@scholaricons/icons/icons/${name}';`;
+          return `import ${toCamelCase(name)} from '@scholaricons/icons/${name}';`;
         case 'svg':
           return `svg/${name}.svg`;
         default:

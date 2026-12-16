@@ -52,7 +52,7 @@ also exposes `name`, `className`, and `codepoint`. The package declares
 `sideEffects` only for `.css`/`.svg` files, so unused icons tree-shake away.
 
 ```js
-import orcidSvg, { name, className, codepoint } from '@scholaricons/icons/icons/orcid';
+import orcidSvg, { name, className, codepoint } from '@scholaricons/icons/orcid';
 // or from the barrel (still tree-shakable with a modern bundler):
 import { orcid, googleScholar } from '@scholaricons/icons/icons';
 
