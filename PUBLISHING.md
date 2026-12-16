@@ -4,7 +4,7 @@ This repository is the maintained replacement for the original Academicons
 project. The package is published to npm as `scholaricons`; the original
 `academicons` npm name remains with the discontinued upstream project.
 
-> **Current release status:** `scholaricons` `2.0.0` has not been published
+> **Current release status:** `scholaricons` `1.0.0` has not been published
 > yet. Publishing requires an npm account with access to the available
 > `scholaricons` name and a configured trusted publisher.
 
@@ -46,9 +46,9 @@ npm can verify it against the actual workflow/commit that produced the artifact.
 1. Ensure the repository is **public**.
 2. Configure npm **trusted publishing** for the `scholaricons` package mapping
    to this repository and workflow file `publish.yml`.
-3. Bump `version` in `package.json` (currently `2.0.0`) and commit it.
+3. Bump `version` in `package.json` (currently `1.0.0`) and commit it.
 4. Run the **Publish to npm** workflow manually with `dry_run: false` to verify,
-   or push a matching tag (`git tag v2.0.0 && git push origin v2.0.0`).
+   or push a matching tag (`git tag v1.0.0 && git push origin v1.0.0`).
 5. Confirm npm registry metadata shows `_npmUser.trustedPublisher` and an
    `attestations.provenance` block.
 
