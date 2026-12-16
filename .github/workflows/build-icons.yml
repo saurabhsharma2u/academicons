@@ -43,6 +43,12 @@ permissions:
   pull-requests: write   # post the shape-diff summary as a PR comment
   issues: write          # issue-comment endpoint shares with PR comments
 
+concurrency:
+  # Serialize runs per ref so the commit-back job never races a second master
+  # build trying to push generated artifacts at the same time.
+  group: build-icons-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   verify:
     name: Build + codepoint + shape verification
@@ -153,7 +159,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          fetch-depth: 1
+          fetch-depth: 0
 
       - uses: pnpm/action-setup@v6
         with:
@@ -190,7 +196,17 @@ jobs:
 
       - name: Push
         if: steps.commit.outputs.changed == 'true'
-        run: git push origin HEAD:master
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git fetch origin master
+          base="$(git rev-parse HEAD~1)"
+          remote="$(git rev-parse origin/master)"
+          if [ "$base" != "$remote" ]; then
+            echo "origin/master advanced during this build ($remote != $base); re-run instead of pushing stale generated artifacts."
+            exit 1
+          fi
+          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:master
 
   deploy-pages:
     name: Deploy website to gh-pages branch (zero artifacts)
