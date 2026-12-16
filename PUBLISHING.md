@@ -4,58 +4,114 @@ This repository is the maintained replacement for the original Academicons
 project. The package is published to npm as `scholaricons`; the original
 `academicons` npm name remains with the discontinued upstream project.
 
-> **Current release status:** `scholaricons` `2.0.0` has not been published
-> yet. Publishing requires an npm account with access to the available
-> `scholaricons` name and a configured trusted publisher.
+> **Current release status:** `scholaricons` `1.0.0` is prepared but has
+> **not** been published yet. Do not push a `v*` tag or run a non-dry-run
+> publish until the one-time bootstrap and trusted-publisher setup below are
+> complete.
 
-## Why provenance
+## Why OIDC / provenance
 
 npm provenance attestations record *where and how* a package was built, letting
 consumers cryptographically verify a published tarball really came from this
-repo's CI. It works via **trusted publishing with OIDC**: GitHub Actions requests
-a short-lived OIDC token, exchanges it at npm's trusted-publishing endpoint, and
-npm can verify it against the actual workflow/commit that produced the artifact.
+repo's CI. With **trusted publishing**, GitHub Actions mints a short-lived OIDC
+token for the run; npm exchanges that token for a scoped publish credential and
+automatically attaches provenance. No long-lived `NPM_TOKEN` secret is
+required.
 
-## Requirements / caveats
+## Requirement: package must exist first
 
-- **Public repo.** npm only generates provenance for packages published from
-  **public** source repositories. Make this repository public before cutting a
-  release.
-- **Public package.** The published package must be public (`--access public`),
-  which it is.
-- **Trusted publishing (OIDC)** is configured on npm for repository
-  `saurabhsharma2u/scholaricons`, workflow `publish.yml`, and the release
-  environment/branch. No long-lived token is required.
-- Requires `permissions.id-token: write` and `actions/setup-node` with
-  `registry-url: https://registry.npmjs.org` (both are in the workflow).
+npm trusted publishing can only be configured for a package that **already
+exists** on the npm registry. Since `scholaricons` is a new package, the first
+release must be bootstrapped once by a logged-in maintainer:
+
+1. Ensure the repository is **public**.
+2. Make sure `package.json` has the intended release version (`1.0.0`).
+3. From a maintainer machine logged into npm with 2FA enabled:
+
+   ```sh
+   pnpm install --frozen-lockfile
+   pnpm run build
+   pnpm run verify
+   npm publish --access public
+   ```
+
+4. Configure trusted publishing for the newly created package (below).
+5. Use the API/Tags UI to disable token-based publishing if desired (npm
+   recommends requiring 2FA and disallowing tokens once trusted publishing is
+   configured).
+
+## Configure trusted publishing (GitHub Actions OIDC)
+
+For package `scholaricons` on npmjs.com → **Settings → Trusted Publisher →
+GitHub Actions**, enter:
+
+- **Organization or user:** `saurabhsharma2u`
+- **Repository:** `scholaricons`
+- **Workflow filename:** `publish.yml` (filename only)
+- **Environment name:** leave blank unless the workflow adds one
+
+Or with npm CLI 11.10+ (requires package ownership and 2FA):
+
+```sh
+npm trust github scholaricons \
+  --repo saurabhsharma2u/scholaricons \
+  --file publish.yml \
+  --yes
+```
+
+Workflow requirements (all present in `.github/workflows/publish.yml`):
+
+- `permissions.id-token: write` for OIDC token generation.
+- GitHub-hosted runner (self-hosted runners are not supported).
+- Node 24 (npm CLI ≥ 11.5.1; trusted publishing requires npm ≥ 11.5.1 and
+  Node ≥ 22.14).
+- `actions/setup-node` with `registry-url: https://registry.npmjs.org`.
+- `package.json` `repository.url` matching the GitHub repository.
+- Publish via the npm CLI (`npm publish`) so OIDC detection and provenance work;
+  no `NPM_TOKEN` secret is passed.
 
 ## What exists now
 
-- `.github/workflows/publish.yml` — **active** release workflow:
+- `.github/workflows/publish.yml` — OIDC trusted-publishing workflow:
   - triggers on `v*` tag pushes and manual `workflow_dispatch` (whose
     `dry_run` input defaults to `true`),
+  - checks the npm CLI version and verifies a release tag matches
+    `package.json` version,
   - installs pnpm/Node/Python deps with the frozen lockfile,
-  - builds and verifies codepoint / geometry / visual contracts,
-  - promotes `fonts-new/` → `css/` + `fonts/` and fails if the committed
-    artifacts are out of sync with the fresh build,
-  - runs `pnpm publish --dry-run --access public` for manual dry runs and
-    `pnpm publish --provenance --access public` for real publishes.
+  - builds and runs `pnpm run verify` (artifact freshness, codepoints,
+    geometry, visual diff),
+  - runs `npm publish --dry-run --access public` for manual dry runs,
+  - runs `npm publish --provenance --access public` via OIDC for release tags
+    or `workflow_dispatch` with `dry_run: false`.
+- `package.json` sets `publishConfig.access: public` and
+  `publishConfig.provenance: true`.
 
 ## Cut a release
 
-1. Ensure the repository is **public**.
-2. Configure npm **trusted publishing** for the `scholaricons` package mapping
-   to this repository and workflow file `publish.yml`.
-3. Bump `version` in `package.json` (currently `2.0.0`) and commit it.
-4. Run the **Publish to npm** workflow manually with `dry_run: false` to verify,
-   or push a matching tag (`git tag v2.0.0 && git push origin v2.0.0`).
-5. Confirm npm registry metadata shows `_npmUser.trustedPublisher` and an
-   `attestations.provenance` block.
+After the one-time bootstrap and trusted-publisher setup:
+
+1. Confirm committed `css/` + `fonts/` match a fresh build:
+   `pnpm run build && pnpm run deploy && pnpm run verify`.
+2. Bump `version` in `package.json` (currently `1.0.0`) and commit it via PR.
+3. Either:
+   - push the matching tag:
+
+     ```sh
+     git tag v1.0.0
+     git push origin v1.0.0
+     ```
+
+   - or run the **Publish to npm** workflow manually with `dry_run: false`.
+4. Confirm `npm view scholaricons` shows the new version plus
+   `_npmUser.trustedPublisher` and an `attestations.provenance` block.
+
+For a no-release sanity check, run the **Publish to npm** workflow manually
+with the default `dry_run: true`.
 
 ## Tarball contents
 
 ```sh
-pnpm pack --dry-run
+npm pack --dry-run
 ```
 
 confirms the published tarball contains `css/` (`scholaricons.css`,

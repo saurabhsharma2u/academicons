@@ -1,6 +1,6 @@
 {
   "name": "scholaricons",
-  "version": "2.0.0",
+  "version": "1.0.0",
   "description": "ScholarIcons is a specialist icon font for academics. It contains icons for websites and organisations related to academia that are often missing from mainstream font packages.",
   "main": "css/scholaricons.css",
   "files": [
@@ -34,6 +34,10 @@
   "keywords": [],
   "author": "Saurabh Sharma",
   "license": "OFL-1.1",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "packageManager": "pnpm@11.22.0",
   "bugs": {
     "url": "https://github.com/saurabhsharma2u/scholaricons/issues"
