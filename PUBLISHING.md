@@ -1,10 +1,10 @@
 # Publishing & npm provenance
 
 This repository is the maintained replacement for the original Academicons
-project. The package is published to npm as `scholaricons`; the original
+project. The package is published to npm as `@scholaricons/icons`; the original
 `academicons` npm name remains with the discontinued upstream project.
 
-> **Current release status:** `scholaricons` `1.0.0` is prepared but has
+> **Current release status:** `@scholaricons/icons` `1.0.0` is prepared but has
 > **not** been published yet. Do not push a `v*` tag or run a non-dry-run
 > publish until the one-time bootstrap and trusted-publisher setup below are
 > complete.
@@ -21,7 +21,7 @@ required.
 ## Requirement: package must exist first
 
 npm trusted publishing can only be configured for a package that **already
-exists** on the npm registry. Since `scholaricons` is a new package, the first
+exists** on the npm registry. Since `@scholaricons/icons` is a new package, the first
 release must be bootstrapped once by a logged-in maintainer:
 
 1. Ensure the repository is **public**.
@@ -42,7 +42,7 @@ release must be bootstrapped once by a logged-in maintainer:
 
 ## Configure trusted publishing (GitHub Actions OIDC)
 
-For package `scholaricons` on npmjs.com → **Settings → Trusted Publisher →
+For package `@scholaricons/icons` on npmjs.com → **Settings → Trusted Publisher →
 GitHub Actions**, enter:
 
 - **Organization or user:** `saurabhsharma2u`
@@ -53,7 +53,7 @@ GitHub Actions**, enter:
 Or with npm CLI 11.10+ (requires package ownership and 2FA):
 
 ```sh
-npm trust github scholaricons \
+npm trust github @scholaricons/icons \
   --repo saurabhsharma2u/scholaricons \
   --file publish.yml \
   --yes

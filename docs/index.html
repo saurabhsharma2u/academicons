@@ -711,7 +711,7 @@
         <a href="#icons">Browse icons</a>
         <a href="#usage">Usage</a>
         <a href="https://github.com/saurabhsharma2u/scholaricons" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://www.npmjs.com/package/scholaricons" target="_blank" rel="noopener">npm</a>
+        <a href="https://www.npmjs.com/package/@scholaricons/icons" target="_blank" rel="noopener">npm</a>
       </nav>
     </div>
   </header>
@@ -748,10 +748,10 @@
         <div class="snippet">
           <div class="snippet-bar">
             <span>ESM / SVG usage</span>
-            <button type="button" class="copy-btn" data-copy="import orcid from 'scholaricons/icons/orcid';">Copy</button>
+            <button type="button" class="copy-btn" data-copy="import orcid from '@scholaricons/icons/icons/orcid';">Copy</button>
           </div>
-          <pre><code>import orcid from 'scholaricons/icons/orcid';
-import { googleScholar } from 'scholaricons/icons';</code></pre>
+          <pre><code>import orcid from '@scholaricons/icons/icons/orcid';
+import { googleScholar } from '@scholaricons/icons/icons';</code></pre>
         </div>
         <div class="install-meta">
           <span><strong data-icon-count>164</strong> icons</span>
@@ -812,7 +812,7 @@ import { googleScholar } from 'scholaricons/icons';</code></pre>
         <a href="https://github.com/saurabhsharma2u/scholaricons/blob/master/CODEPOINTS.md" target="_blank" rel="noopener">Codepoints</a>
         <a href="sprite.svg" target="_blank" rel="noopener">SVG sprite</a>
         <a href="iconify.json" target="_blank" rel="noopener">Iconify JSON</a>
-        <a href="https://www.npmjs.com/package/scholaricons" target="_blank" rel="noopener">npm</a>
+        <a href="https://www.npmjs.com/package/@scholaricons/icons" target="_blank" rel="noopener">npm</a>
       </nav>
     </div>
     <p class="credit">ScholarIcons is a maintained fork of the discontinued <a href="https://github.com/jpswalsh/academicons" target="_blank" rel="noopener">Academicons</a> project. Original font by James Walsh, Katja Bercic and contributors; the upstream Reserved Font Name “Academicons” is credited in the license. ScholarIcons is not affiliated with or endorsed by the upstream project.</p>
@@ -842,7 +842,7 @@ import { googleScholar } from 'scholaricons/icons';</code></pre>
         case 'iconify':
           return `scholaricons:${name}`;
         case 'esm':
-          return `import ${toCamelCase(name)} from 'scholaricons/icons/${name}';`;
+          return `import ${toCamelCase(name)} from '@scholaricons/icons/icons/${name}';`;
         case 'svg':
           return `svg/${name}.svg`;
         default:

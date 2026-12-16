@@ -4,7 +4,7 @@ ScholarIcons is a specialist icon font for academics. It contains icons for webs
 
 ScholarIcons is a maintained fork of the discontinued [Academicons](https://github.com/jpswalsh/academicons) project, with a modernised build pipeline and continued icon contributions.
 
-> **Package name:** this project is published to npm as [`scholaricons`](https://www.npmjs.com/package/scholaricons). The original `academicons` npm name remains with the upstream project (last published as `1.9.5`).
+> **Package name:** this project is published to npm as [`@scholaricons/icons`](https://www.npmjs.com/package/@scholaricons/icons). The original `academicons` npm name remains with the upstream project (last published as `1.9.5`).
 
 > **Credit:** thank you, [James Walsh](https://github.com/jpswalsh), for creating the original [Academicons](https://github.com/jpswalsh/academicons) project. The original font reserves the name "Academicons"; this fork is renamed ScholarIcons and does not use that reserved name.
 
@@ -13,7 +13,7 @@ ScholarIcons is a maintained fork of the discontinued [Academicons](https://gith
 ### pnpm
 
 ```sh
-pnpm add scholaricons
+pnpm add @scholaricons/icons
 ```
 
 ### Manual
@@ -52,9 +52,9 @@ also exposes `name`, `className`, and `codepoint`. The package declares
 `sideEffects` only for `.css`/`.svg` files, so unused icons tree-shake away.
 
 ```js
-import orcidSvg, { name, className, codepoint } from 'scholaricons/icons/orcid';
+import orcidSvg, { name, className, codepoint } from '@scholaricons/icons/icons/orcid';
 // or from the barrel (still tree-shakable with a modern bundler):
-import { orcid, googleScholar } from 'scholaricons/icons';
+import { orcid, googleScholar } from '@scholaricons/icons/icons';
 
 document.querySelector('#orcid').innerHTML = orcidSvg;
 ```
@@ -63,7 +63,7 @@ TypeScript declarations ship alongside every module.
 
 ### Raw SVG / sprite
 
-Raw SVGs are available under `scholaricons/svg/<name>.svg`, and `sprite.svg`
+Raw SVGs are available under `@scholaricons/icons/svg/<name>.svg`, and `sprite.svg`
 contains every icon as a `<symbol id="ai-<name>">`:
 
 ```html
@@ -78,7 +78,7 @@ An Iconify JSON collection (`iconify.json`) is shipped with prefix
 `scholaricons` for UnoCSS, Tailwind, and Iconify utilities:
 
 ```js
-import scholaricons from 'scholaricons/iconify.json' with { type: 'json' };
+import scholaricons from '@scholaricons/icons/iconify.json' with { type: 'json' };
 ```
 
 All generated surfaces (`css/`, `fonts/`, `icons/`, `sprite.svg`, `iconify.json`)
