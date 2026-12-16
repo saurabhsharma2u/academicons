@@ -13,7 +13,7 @@
     "doc": "docs"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "pnpm run build && pnpm run verify",
     "icons": "mkdir -p fonts-new && fantasticon",
     "build:css": "pnpm run icons && node scripts/build-css.js",
     "build": "pnpm run build:css",

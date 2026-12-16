@@ -48,13 +48,18 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the full contribution workflow.
 ```sh
 pnpm install
 pnpm run build
+node scripts/finalize-cutover.js   # pnpm run deploy
 ```
 
-This generates the font files in `fonts/` and the stylesheet in `css/academicons.css`. See [CONTRIBUTING.md](CONTRIBUTING.md) and [CODEPOINTS.md](CODEPOINTS.md) for details on the build pipeline and codepoint allocation.
+This generates the font files and assembled CSS in the `fonts-new/` staging
+directory. `node scripts/finalize-cutover.js` (or `pnpm run deploy`) promotes
+them into the committed `fonts/` and `css/` paths that the package ships. See
+[CONTRIBUTING.md](CONTRIBUTING.md) and [CODEPOINTS.md](CODEPOINTS.md) for
+details on the build pipeline and codepoint allocation.
 
 ## License
 
-- The Academicons font is licensed under the [SIL OFL 1.1](http://scripts.sil.org/OFL)
+- The Academicons font is licensed under the [SIL OFL 1.1](LICENSE)
 - CSS, LESS, and SASS files are licensed under the [MIT License](http://opensource.org/licenses/mit-license.html)
 - Documentation is licensed under the [CC BY 3.0 License](http://creativecommons.org/licenses/by/3.0/)
 

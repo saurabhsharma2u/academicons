@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import os
+import sys
 from PIL import Image, ImageFont, ImageDraw, ImageChops
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -74,5 +75,7 @@ def main():
 
     if not flags:
         print("  (none above threshold)")
+    else:
+        sys.exit(1)
 
 main()

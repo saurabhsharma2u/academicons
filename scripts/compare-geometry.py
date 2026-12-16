@@ -8,7 +8,7 @@ stackoverflow/jstor once suffered. New icons not yet in the baseline pass
 freely.
 
 The baseline is regenerated on purpose via:
-    npm run update-geometry-baseline
+    pnpm run update-geometry-baseline
 (only do that when a redesign is intentional). Tolerance is configurable via
 the GEOMETRY_TOLERANCE env var (defaults to 2.0 em units).
 """
@@ -61,7 +61,7 @@ def delta(a, b):
 
 def main():
     if not os.path.exists(BASELINE):
-        print(f'FATAL: {BASELINE} not found. Run `npm run build && npm run update-geometry-baseline` to seed it.')
+        print(f'FATAL: {BASELINE} not found. Run `pnpm run build && pnpm run update-geometry-baseline` to seed it.')
         sys.exit(2)
 
     baseline = json.load(open(BASELINE))
@@ -125,13 +125,13 @@ def main():
     if new_icons:
         for n in new_icons:
             print(f'  + {n}')
-        print('  (intentional? snapshot them with `npm run update-geometry-baseline`.)')
+        print('  (intentional? snapshot them with `pnpm run update-geometry-baseline`.)')
 
     if failures:
         print('\n=== GEOMETRY VERDICT: FAIL ===')
         print('Existing icon geometry drifted past tolerance. This is a regression gate --')
         print('resolve by restoring the SVG, or if the change is deliberate, update the baseline')
-        print('with `npm run update-geometry-baseline` AFTER confirming the redesign is intended.')
+        print('with `pnpm run update-geometry-baseline` AFTER confirming the redesign is intended.')
         sys.exit(1)
 
     print('\n=== GEOMETRY VERDICT: PASS ===')

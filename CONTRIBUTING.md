@@ -13,7 +13,9 @@
 
    The new icon is compiled into the font, its `.ai-<icon>` rule is emitted
    into `css/academicons.css`, and it receives the next free codepoint
-   (`U+F10D` and up — see [`CODEPOINTS.md`](CODEPOINTS.md)).
+   (`U+F113` and up — see [`CODEPOINTS.md`](CODEPOINTS.md)).
+   Promote the build into the committed `fonts/` and `css/` paths with
+   `node scripts/finalize-cutover.js` (or `pnpm run deploy`).
 3. If the icon is brand-new, snapshot its geometry and record its codepoint
    so CI has a baseline to guard:
 
@@ -46,8 +48,8 @@ The `build-icons.yml` GitHub Actions workflow runs on any PR or push touching
   within tolerance (default ±2 em units). A reshaped existing icon fails.
   Brand-new icons pass and are added to the baseline on merge.
 - **Visual shape diff** (`visual-diff.py`): reports a median/p95 shape-diff
-  summary and any glyph over the 2% threshold. On PRs this is posted as a
-  comment for reviewers.
+  summary and fails the build if any common glyph exceeds the 2% threshold.
+  On PRs this summary is posted as a comment for reviewers.
 - **On `master`**: if all checks pass, the regenerated `css/academicons.css`,
   `css/academicons.min.css`, and `fonts/*` are committed back automatically
   (`finalize-cutover.js` rewrites font URLs `../fonts-new/` → `../fonts/`).
