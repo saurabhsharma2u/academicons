@@ -3,15 +3,15 @@
  * Generate the modern SVG-first surface from the single icon source:
  *
  *   svg/*.svg + codepoints.json
- *     -> modern-new/icons/<name>.mjs   (tree-shakable ESM module)
- *     -> modern-new/icons/<name>.d.mts (TypeScript declarations)
- *     -> modern-new/icons/index.mjs    (barrel of per-icon default exports)
- *     -> modern-new/icons/index.d.mts  (barrel declarations)
- *     -> modern-new/sprite.svg         (SVG symbol sprite)
+ *     -> .build/svg/icons/<name>.mjs   (tree-shakable ESM module)
+ *     -> .build/svg/icons/<name>.d.mts (TypeScript declarations)
+ *     -> .build/svg/icons/index.mjs    (barrel of per-icon default exports)
+ *     -> .build/svg/icons/index.d.mts  (barrel declarations)
+ *     -> .build/svg/sprite.svg         (SVG symbol sprite)
  *
- * The generated files are staged in modern-new/ (gitignored) and promoted into
+ * The generated files are staged in .build/svg/ (gitignored) and promoted into
  * the committed icons/ and sprite.svg paths by scripts/finalize-cutover.js.
- * Nothing in the legacy font/CSS output (fonts-new/, css/, fonts/) changes.
+ * Nothing in the font/CSS output (css/, fonts/) changes.
  */
 const fs = require('fs');
 const path = require('path');
@@ -19,7 +19,7 @@ const path = require('path');
 const root = path.join(__dirname, '..');
 const svgDir = path.join(root, 'svg');
 const codepoints = require(path.join(root, 'codepoints.json'));
-const outDir = path.join(root, 'modern-new');
+const outDir = path.join(root, '.build', 'svg');
 const iconsOutDir = path.join(outDir, 'icons');
 
 const ICON_NAME_RE = /^[a-z0-9-]+$/;
@@ -146,6 +146,6 @@ const spriteSource = [
 ].join('\n');
 fs.writeFileSync(path.join(outDir, 'sprite.svg'), spriteSource);
 
-console.log(`Generated ${svgNames.length} ESM icon modules + declarations in modern-new/icons/`);
-console.log(`Generated modern-new/icons/index.mjs (${barrel.length} exports)`);
-console.log(`Generated modern-new/sprite.svg (${symbols.length} symbols)`);
+console.log(`Generated ${svgNames.length} ESM icon modules + declarations in .build/svg/icons/`);
+console.log(`Generated .build/svg/icons/index.mjs (${barrel.length} exports)`);
+console.log(`Generated .build/svg/sprite.svg (${symbols.length} symbols)`);

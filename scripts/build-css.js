@@ -4,11 +4,11 @@
  *
  *   [fantasticon @font-face block] + [css/base.css] + [fantasticon glyph rules]
  *
- * fantasticon writes fonts-new/scholaricons.css containing the @font-face
+ * fantasticon writes .build/fonts/scholaricons.css containing the @font-face
  * block followed by the generated .ai-name:before glyph rules, separated
  * by a marker comment. This script splits on that marker so the static
  * structural classes in css/base.css can be inserted in between, and
- * writes the assembled file (plus a minified variant) back to fonts-new/.
+ * writes the assembled file (plus a minified variant) back to .build/fonts/.
  *
  * The structural classes stay in css/base.css (checked in) so they survive
  * future rebuilds without being re-pasted by hand.
@@ -18,8 +18,9 @@ const path = require('path');
 
 const MARKER = '/* --- scholaricons: glyph rules (generated) --- */';
 
-const generatedDir = path.join(__dirname, '..', 'fonts-new');
-const baseCss = path.join(__dirname, '..', 'css', 'base.css');
+const root = path.join(__dirname, '..');
+const generatedDir = path.join(root, '.build', 'fonts');
+const baseCss = path.join(root, 'css', 'base.css');
 const inCss = path.join(generatedDir, 'scholaricons.css');
 const outCss = path.join(generatedDir, 'scholaricons.css');
 const outCssMin = path.join(generatedDir, 'scholaricons.min.css');

@@ -2,7 +2,7 @@
 /**
  * Artifact freshness guard.
  *
- * Compares the freshly built output in fonts-new/ and modern-new/ against the
+ * Compares the freshly built output in .build/fonts/ and .build/svg/ against the
  * committed artifacts that actually ship to users: css/, fonts/, icons/ and
  * sprite.svg. Run `pnpm run build` first. Exits non-zero on any byte-level
  * drift, catching the case where CI or a contributor forgot to promote
@@ -12,8 +12,8 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.join(__dirname, '..');
-const builtDir = path.join(root, 'fonts-new');
-const modernDir = path.join(root, 'modern-new');
+const builtDir = path.join(root, '.build', 'fonts');
+const modernDir = path.join(root, '.build', 'svg');
 const fontsDir = path.join(root, 'fonts');
 const cssDir = path.join(root, 'css');
 const iconsDir = path.join(root, 'icons');
@@ -47,20 +47,18 @@ for (const ext of FONT_FORMATS) {
   );
 }
 
-const rewriteFontsUrl = (css) => css.replace(/\.\.\/fonts-new\//g, '../fonts/');
 for (const name of ['scholaricons.css', 'scholaricons.min.css']) {
   compare(
     `css/${name}`,
     path.join(builtDir, name),
-    path.join(cssDir, name),
-    rewriteFontsUrl
+    path.join(cssDir, name)
   );
 }
 
 // Modern SVG-first surface: exact file set + byte-for-byte content.
 const builtIconsDir = path.join(modernDir, 'icons');
 if (!fs.existsSync(builtIconsDir)) {
-  failures.push('missing build output: modern-new/icons');
+  failures.push('missing build output: .build/svg/icons');
 } else if (!fs.existsSync(iconsDir)) {
   failures.push('missing committed directory: icons/');
 } else {

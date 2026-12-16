@@ -6,7 +6,7 @@
  * fantasticon-based build cannot silently renumber glyphs. This script:
  *
  *   1. Reads codepoints.json  (name -> decimal codepoint)   -- the contract.
- *   2. Reads the freshly built CSS (default fonts-new/scholaricons.css, but
+ *   2. Reads the freshly built CSS (default .build/fonts/scholaricons.css, but
  *      override with the SCHOLARICONS_BUILT_CSS env var).
  *   3. For EVERY name in the contract, asserts the built stylesheet still
  *      defines the same class at the SAME codepoint.
@@ -22,7 +22,7 @@ const path = require('path');
 
 const root = path.join(__dirname, '..');
 const builtCssPath = process.env.SCHOLARICONS_BUILT_CSS
-  || path.join(root, 'fonts-new', 'scholaricons.css');
+  || path.join(root, '.build', 'fonts', 'scholaricons.css');
 const codepoints = require(path.join(root, 'codepoints.json')); // name -> decimal
 const baseCssPath = path.join(root, 'css', 'base.css');
 

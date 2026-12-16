@@ -11,7 +11,7 @@
    ```sh
    pnpm install        # pinned pnpm via corepack; reads pnpm-lock.yaml
    pnpm run build
-   pnpm run deploy     # promotes fonts-new/ -> css/ + fonts/ and modern-new/ -> icons/ + sprite.svg
+   pnpm run deploy     # promotes .build/fonts/ -> css/ + fonts/ and .build/svg/ -> icons/ + sprite.svg
    ```
 
    The new icon is compiled into the font, its `.ai-<icon>` rule is emitted
@@ -51,8 +51,8 @@ The `build-icons.yml` GitHub Actions workflow runs on any PR or push touching
   in `baseline-geometry.json` must keep its advance width and bounding box
   within tolerance (default ±2 em units). A reshaped existing icon fails.
   Brand-new icons pass and are added to the baseline on merge.
-- **Artifact freshness** (`verify-artifacts.js`): rebuilds `fonts-new/` and
-  `modern-new/` and verifies the committed `css/scholaricons.css`,
+- **Artifact freshness** (`verify-artifacts.js`): rebuilds `.build/fonts/` and
+  `.build/svg/` and verifies the committed `css/scholaricons.css`,
   `css/scholaricons.min.css`, `fonts/*`, `icons/*` (ESM modules, TypeScript
   declarations, barrel), and `sprite.svg` are byte-for-byte in sync with them.
   Run `pnpm run build && pnpm run deploy` and commit the result with your PR.

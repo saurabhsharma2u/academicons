@@ -1,7 +1,6 @@
 .github/template*
 /test/
-node_modules/
-/fonts-new/
-/modern-new/
+/node_modules/
+/.build/
 .agents
 AGENTS.md

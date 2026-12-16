@@ -2,11 +2,11 @@ const codepoints = require('./codepoints.json');
 
 module.exports = {
   inputDir: './svg',
-  outputDir: './fonts-new',
+  outputDir: './.build/fonts',
   name: 'scholaricons',
   fontTypes: ['ttf', 'woff', 'woff2', 'eot', 'svg'],
   assetTypes: ['css', 'json'],
-  fontsUrl: '../fonts-new',
+  fontsUrl: '../fonts',
   fontHeight: 512,
   descent: 64,
   prefix: 'ai',

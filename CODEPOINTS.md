@@ -76,8 +76,8 @@ The `build-icons.yml` workflow runs on any PR/push touching `svg/**`,
   bounding box within tolerance (default ±2 em units); a reshaped existing
   icon fails the build. Brand-new icons pass freely and are snapshotted on
   merge via `pnpm run update-geometry-baseline`.
-- **Artifact freshness** (`scripts/verify-artifacts.js`): rebuilds `fonts-new/`
-  and `modern-new/` and asserts the committed `css/scholaricons.css`,
+- **Artifact freshness** (`scripts/verify-artifacts.js`): rebuilds `.build/fonts/`
+  and `.build/svg/` and asserts the committed `css/scholaricons.css`,
   `css/scholaricons.min.css`, `fonts/*`, `icons/*`, and `sprite.svg` match
   byte-for-byte. PRs must run `pnpm run build && pnpm run deploy` and commit
   regenerated artifacts with their source changes.

@@ -43,7 +43,7 @@
   },
   "scripts": {
     "test": "pnpm run build && pnpm run verify",
-    "icons": "mkdir -p fonts-new && fantasticon",
+    "icons": "mkdir -p .build/fonts && fantasticon",
     "build:css": "pnpm run icons && node scripts/build-css.js",
     "build:modern": "node scripts/build-modern.js",
     "build": "pnpm run build:css && pnpm run build:modern",

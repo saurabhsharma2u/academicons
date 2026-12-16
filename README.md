@@ -94,8 +94,8 @@ pnpm run build
 node scripts/finalize-cutover.js   # pnpm run deploy
 ```
 
-The build compiles the font/CSS into `fonts-new/` and generates the modern
-SVG-first surface into `modern-new/`. `node scripts/finalize-cutover.js` (or
+The build compiles the font/CSS into `.build/fonts/` and generates the modern
+SVG-first surface into `.build/svg/`. `node scripts/finalize-cutover.js` (or
 `pnpm run deploy`) promotes them into the committed `fonts/`, `css/`, `icons/`,
 and `sprite.svg` paths that the package ships. `pnpm run verify` confirms all
 committed artifacts match a fresh build. See [CONTRIBUTING.md](CONTRIBUTING.md)

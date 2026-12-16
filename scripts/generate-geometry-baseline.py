@@ -21,7 +21,7 @@ from fontTools.ttLib import TTFont
 from fontTools.pens.boundsPen import ControlBoundsPen
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TTF = os.path.join(ROOT, 'fonts-new', 'scholaricons.ttf')
+TTF = os.path.join(ROOT, '.build', 'fonts', 'scholaricons.ttf')
 OUT = os.path.join(ROOT, 'baseline-geometry.json')
 CODEPOINTS = os.path.join(ROOT, 'codepoints.json')
 
