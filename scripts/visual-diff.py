@@ -4,8 +4,8 @@ import sys
 from PIL import Image, ImageFont, ImageDraw, ImageChops
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FONTS_OLD = os.path.join(ROOT, 'fonts', 'academicons.ttf')
-FONTS_NEW = os.path.join(ROOT, 'fonts-new', 'academicons.ttf')
+FONTS_OLD = os.path.join(ROOT, 'fonts', 'scholaricons.ttf')
+FONTS_NEW = os.path.join(ROOT, 'fonts-new', 'scholaricons.ttf')
 
 SIZE = 256          # em-to-px scale factor (512em * 0.5 = 256px)
 CW, CH = SIZE * 2, SIZE * 2  # roomy canvas

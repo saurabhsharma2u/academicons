@@ -1,6 +1,6 @@
 # Codepoint Allocation
 
-Academicons assigns each icon a **permanent** Unicode codepoint inside the
+ScholarIcons assigns each icon a **permanent** Unicode codepoint inside the
 Private Use Area (PUA). Codepoints are allocated in one of two ranges:
 
 | Range | Purpose | Status |
@@ -11,7 +11,7 @@ Private Use Area (PUA). Codepoints are allocated in one of two ranges:
 ## Rules
 
 1. **Never change or remove** an existing icon's codepoint. These are part of
-   the public API (`css/academicons.css` sets `content: "...\\e9xx"`) and apps
+   the public API (`css/scholaricons.css` sets `content: "...\\e9xx"`) and apps
    depend on them. Treat the legacy `U+E900–U+E9FE` range as permanently
    reserved.
 
@@ -77,7 +77,7 @@ The `build-icons.yml` workflow runs on any PR/push touching `svg/**`,
   icon fails the build. Brand-new icons pass freely and are snapshotted on
   merge via `pnpm run update-geometry-baseline`.
 - **Artifact freshness** (`scripts/verify-artifacts.js`): rebuilds `fonts-new/`
-  and asserts the committed `css/academicons.css`, `css/academicons.min.css`,
+  and asserts the committed `css/scholaricons.css`, `css/scholaricons.min.css`,
   and `fonts/*` match byte-for-byte. PRs must run `pnpm run build && pnpm run
   deploy` and commit regenerated artifacts with their source changes.
 - **Visual shape diff** (`scripts/visual-diff.py`): renders every common glyph and

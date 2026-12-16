@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Assemble the final academicons.css:
+ * Assemble the final scholaricons.css:
  *
  *   [fantasticon @font-face block] + [css/base.css] + [fantasticon glyph rules]
  *
- * fantasticon writes fonts-new/academicons.css containing the @font-face
+ * fantasticon writes fonts-new/scholaricons.css containing the @font-face
  * block followed by the generated .ai-name:before glyph rules, separated
  * by a marker comment. This script splits on that marker so the static
  * structural classes in css/base.css can be inserted in between, and
@@ -16,13 +16,13 @@
 const fs = require('fs');
 const path = require('path');
 
-const MARKER = '/* --- academicons: glyph rules (generated) --- */';
+const MARKER = '/* --- scholaricons: glyph rules (generated) --- */';
 
 const generatedDir = path.join(__dirname, '..', 'fonts-new');
 const baseCss = path.join(__dirname, '..', 'css', 'base.css');
-const inCss = path.join(generatedDir, 'academicons.css');
-const outCss = path.join(generatedDir, 'academicons.css');
-const outCssMin = path.join(generatedDir, 'academicons.min.css');
+const inCss = path.join(generatedDir, 'scholaricons.css');
+const outCss = path.join(generatedDir, 'scholaricons.css');
+const outCssMin = path.join(generatedDir, 'scholaricons.min.css');
 
 const generated = fs.readFileSync(inCss, 'utf8');
 

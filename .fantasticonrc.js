@@ -3,7 +3,7 @@ const codepoints = require('./codepoints.json');
 module.exports = {
   inputDir: './svg',
   outputDir: './fonts-new',
-  name: 'academicons',
+  name: 'scholaricons',
   fontTypes: ['ttf', 'woff', 'woff2', 'eot', 'svg'],
   assetTypes: ['css', 'json'],
   fontsUrl: '../fonts-new',
@@ -13,7 +13,7 @@ module.exports = {
   tag: 'i',
   codepoints,
   formatOptions: {
-    svg: { fontName: 'Academicons', fontId: 'Academicons' },
+    svg: { fontName: 'ScholarIcons', fontId: 'ScholarIcons' },
   },
   templates: {
     css: './templates/css.hbs',

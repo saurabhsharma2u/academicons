@@ -20,7 +20,7 @@ from fontTools.ttLib import TTFont
 from fontTools.pens.boundsPen import ControlBoundsPen
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TTF = os.path.join(ROOT, 'fonts-new', 'academicons.ttf')
+TTF = os.path.join(ROOT, 'fonts-new', 'scholaricons.ttf')
 BASELINE = os.path.join(ROOT, 'baseline-geometry.json')
 TOLERANCE = float(os.environ.get('GEOMETRY_TOLERANCE', '2.0'))  # em units
 

@@ -15,7 +15,7 @@ body:
   - type: textarea
     attributes:
       label: Scope
-      description: Briefly explain why you think this organisation should be added to Academicons.
+      description: Briefly explain why you think this organisation should be added to ScholarIcons.
   - type: checkboxes
     attributes:
       label: Technical checks

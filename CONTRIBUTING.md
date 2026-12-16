@@ -1,4 +1,4 @@
-# Contributing to Academicons
+# Contributing to ScholarIcons
 
 ## How to add a new icon
 
@@ -15,7 +15,7 @@
    ```
 
    The new icon is compiled into the font, its `.ai-<icon>` rule is emitted
-   into `css/academicons.css`, and it receives the next free codepoint
+   into `css/scholaricons.css`, and it receives the next free codepoint
    (`U+F113` and up — see [`CODEPOINTS.md`](CODEPOINTS.md)).
 3. If the icon is brand-new, snapshot its geometry and record its codepoint
    so CI has a baseline to guard:
@@ -33,7 +33,7 @@
    pnpm run verify
    ```
 
-   Commit the regenerated `css/academicons.css`, `css/academicons.min.css`, and
+   Commit the regenerated `css/scholaricons.css`, `css/scholaricons.min.css`, and
    `fonts/*` together with your source changes. CI compares them against a
    fresh build and fails the PR if they are out of sync.
 
@@ -51,7 +51,7 @@ The `build-icons.yml` GitHub Actions workflow runs on any PR or push touching
   within tolerance (default ±2 em units). A reshaped existing icon fails.
   Brand-new icons pass and are added to the baseline on merge.
 - **Artifact freshness** (`verify-artifacts.js`): rebuilds `fonts-new/` and
-  verifies the committed `css/academicons.css`, `css/academicons.min.css`, and
+  verifies the committed `css/scholaricons.css`, `css/scholaricons.min.css`, and
   `fonts/*` are byte-for-byte in sync with it. Run `pnpm run build && pnpm run
   deploy` and commit the result with your PR.
 - **Visual shape diff** (`visual-diff.py`): reports a median/p95 shape-diff
