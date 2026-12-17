@@ -127,4 +127,4 @@ confirms the published tarball contains `css/` (`scholaricons.css`,
 `scholaricons.min.css`, `base.css`), `fonts/` (all 5 formats incl. `.woff2`),
 `icons/` (per-icon ESM modules + TypeScript declarations + barrel), `svg/`
 (raw SVGs), `sprite.svg`, `iconify.json`, `codepoints.json`, `README.md`,
-`LICENSE`, and `package.json` via the `files` allowlist.
+`LICENSE`, `LICENSE-MIT`, and `package.json` via the `files` allowlist.

@@ -115,7 +115,7 @@ allocation.
 ## License
 
 - The ScholarIcons font is licensed under the [SIL OFL 1.1](LICENSE). It is a modified version of Academicons; the original font's Reserved Font Name is "Academicons".
-- CSS, LESS, and SASS files are licensed under the [MIT License](http://opensource.org/licenses/mit-license.html)
+- CSS, LESS, and SASS files are licensed under the [MIT License](LICENSE-MIT)
 - Documentation is licensed under the [CC BY 3.0 License](http://creativecommons.org/licenses/by/3.0/)
 
 ## Sponsor

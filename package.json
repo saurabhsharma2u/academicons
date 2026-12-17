@@ -41,7 +41,8 @@
     "sprite.svg",
     "iconify.json",
     "codepoints.json",
-    "README.md"
+    "README.md",
+    "LICENSE-MIT"
   ],
   "directories": {
     "doc": "docs"
