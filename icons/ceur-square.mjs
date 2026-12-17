@@ -3,5 +3,5 @@
 export const name = "ceur-square";
 export const className = "ai ai-ceur-square";
 export const codepoint = 59695;
-export const svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"448\" height=\"512\" viewBox=\"0 0 448 512\"><title>CEUR</title><path fill=\"currentColor\" d=\"M48 32C21.5 32 0 53.5 0 80v352c0 26.5 21.5 48 48 48h352c26.5 0 48-21.5 48-48V80c0-26.5-21.5-48-48-48zm16 64h106.668v53.334h-53.334v213.332H224V416H64zm160 0h160v320H277.332v-53.334h53.334V149.334H224z\"/></svg>";
+export const svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"448\" height=\"512\" viewBox=\"0 0 448 512\"><title>CEUR</title><path fill=\"currentColor\" d=\"M48 32C21.5 32 0 53.5 0 80v352c0 26.5 21.5 48 48 48h352c26.5 0 48-21.5 48-48V80c0-26.5-21.5-48-48-48zm16 64h106.67v53.33h-53.34v213.34H224V416H64zm160 0h160v320H277.33v-53.33h53.34V149.33H224z\"/></svg>";
 export default svg;

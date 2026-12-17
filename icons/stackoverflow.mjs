@@ -3,5 +3,5 @@
 export const name = "stackoverflow";
 export const className = "ai ai-stackoverflow";
 export const codepoint = 59680;
-export const svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"512\" height=\"512\" viewBox=\"0 0 512 512\"><title>Stack Overflow</title><path fill=\"currentColor\" d=\"m252.083 64-27.489 20.396 101.987 137.46 27.488-20.396Zm-63.404 54.986-21.73 26.155 131.693 109.53 21.729-26.164zm-50.552 70.947-14.186 31.481 155.197 72.272 14.186-31.039zm-29.264 77.599-7.093 33.698 167.608 35.032 7.093-33.707zm-78.932 43.45V448h308.177V310.981h-34.14v102.88H64.079V310.98Zm68.288 34.148v34.14h171.159v-34.14z\"/></svg>";
+export const svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"512\" height=\"512\" viewBox=\"0 0 512 512\"><title>Stack Overflow</title><path fill=\"currentColor\" d=\"M252.08 64 224.6 84.4l102 137.46 27.48-20.4Zm-63.4 54.99-21.73 26.15 131.7 109.53 21.72-26.16zm-50.55 70.94-14.19 31.48 155.2 72.28 14.18-31.04zm-29.27 77.6-7.09 33.7 167.6 35.03 7.1-33.7zm-78.93 43.45V448h308.18V310.98h-34.14v102.88H64.07V310.98Zm68.29 34.15v34.14h171.16v-34.14z\"/></svg>";
 export default svg;

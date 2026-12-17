@@ -3,5 +3,5 @@
 export const name = "inspire";
 export const className = "ai ai-inspire";
 export const codepoint = 59881;
-export const svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" xml:space=\"preserve\" width=\"512\" height=\"512\" viewBox=\"0 0 512 512\"><title>Inspire</title><path fill=\"currentColor\" d=\"M32 32v448h448V32Zm77.673 79.678a34.076 34.076 0 0 1 34.076 34.076 34.076 34.076 0 0 1-34.076 34.076 34.076 34.076 0 0 1-34.076-34.076 34.076 34.076 0 0 1 34.076-34.076m76.17 9.02 64.173.16 116.23 187.258V120.698h59.132v280.626h-65.145l-112.25-185.413v185.413h-62.14ZM78.604 203.884h62.139v197.44H78.604z\"/></svg>";
+export const svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" xml:space=\"preserve\" width=\"512\" height=\"512\" viewBox=\"0 0 512 512\"><title>Inspire</title><path fill=\"currentColor\" d=\"M32 32v448h448V32Zm77.67 79.68a34.1 34.1 0 0 1 34.08 34.07 34.1 34.1 0 0 1-34.08 34.08 34.1 34.1 0 0 1-34.07-34.08 34.1 34.1 0 0 1 34.07-34.07m76.17 9.02 64.18.16 116.23 187.26V120.7h59.13v280.62h-65.15l-112.25-185.4v185.4h-62.14ZM78.6 203.88h62.14v197.44H78.6z\"/></svg>";
 export default svg;

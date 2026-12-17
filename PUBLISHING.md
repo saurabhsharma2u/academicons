@@ -2,7 +2,8 @@
 
 This repository is the maintained replacement for the original Academicons
 project. The package is published to npm as `@scholaricons/icons`; the original
-`academicons` npm name remains with the discontinued upstream project.
+`academicons` npm name remains with the upstream project (inactive since
+Sept 2025).
 
 > **Current release status:** `@scholaricons/icons` `1.0.0` is prepared but has
 > **not** been published yet. Do not push a `v*` tag or run a non-dry-run
