@@ -3,5 +3,5 @@
 export const name = "inspire-square";
 export const className = "ai ai-inspire-square";
 export const codepoint = 59902;
-export const svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"448\" height=\"512\" viewBox=\"0 0 448 512\"><title>Inspire</title><path fill=\"currentColor\" d=\"M48 32C21.5 32 0 53.5 0 80v352c0 26.5 21.5 48 48 48h352c26.5 0 48-21.5 48-48V80c0-26.5-21.5-48-48-48zm16 64h320v320H64zm55.48 56.912a24.34 24.34 0 0 0-24.34 24.34 24.34 24.34 0 0 0 24.34 24.342 24.34 24.34 0 0 0 24.34-24.342 24.34 24.34 0 0 0-24.34-24.34m54.409 6.443v200.448h44.384V227.365l80.178 132.438h46.533V159.355h-42.236v133.872L219.727 159.47zm-76.6 59.418v141.03h44.385v-141.03z\"/></svg>";
+export const svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"448\" height=\"512\" viewBox=\"0 0 448 512\"><title>Inspire</title><path fill=\"currentColor\" d=\"M48 32C21.5 32 0 53.5 0 80v352c0 26.5 21.5 48 48 48h352c26.5 0 48-21.5 48-48V80c0-26.5-21.5-48-48-48zm16 64h320v320H64zm55.48 56.91a24.34 24.34 0 0 0-24.34 24.34 24.34 24.34 0 0 0 24.34 24.34 24.34 24.34 0 0 0 24.34-24.34 24.34 24.34 0 0 0-24.34-24.34m54.4 6.45V359.8h44.4V227.37l80.17 132.43h46.53V159.35h-42.23v133.88l-83.02-133.76zm-76.6 59.41V359.8h44.4V218.77z\"/></svg>";
 export default svg;

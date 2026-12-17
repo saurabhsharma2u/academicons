@@ -6,6 +6,9 @@
 // - editor-only class/style and text-layout attributes are removed.
 export default {
   multipass: true,
+  // Cap path precision at 2 decimals (~0.004px on a 512px canvas); shrinks SVG
+  // and derived ESM/sprite/Iconify output ~19% while passing geometry gates.
+  floatPrecision: 2,
   plugins: [
     'preset-default',
     'convertStyleToAttrs',

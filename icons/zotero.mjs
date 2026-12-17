@@ -3,5 +3,5 @@
 export const name = "zotero";
 export const className = "ai ai-zotero";
 export const codepoint = 59746;
-export const svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"320\" height=\"512\" viewBox=\"0 0 320 512\"><title>Zotero</title><path fill=\"currentColor\" d=\"M31.264 64h276.752v54.624L79.072 401.392h228.944V448H11.984v-53.424l229.76-283.968H31.264Z\"/></svg>";
+export const svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"320\" height=\"512\" viewBox=\"0 0 320 512\"><title>Zotero</title><path fill=\"currentColor\" d=\"M31.26 64h276.76v54.62L79.07 401.4h228.95V448H11.98v-53.42L241.74 110.6H31.26Z\"/></svg>";
 export default svg;

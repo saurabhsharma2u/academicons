@@ -41,7 +41,8 @@
     "sprite.svg",
     "iconify.json",
     "codepoints.json",
-    "README.md"
+    "README.md",
+    "LICENSE-MIT"
   ],
   "directories": {
     "doc": "docs"
@@ -67,9 +68,16 @@
     "type": "git",
     "url": "git+https://github.com/saurabhsharma2u/scholaricons.git"
   },
-  "keywords": [],
+  "keywords": [
+    "academic",
+    "icons",
+    "orcid",
+    "google-scholar",
+    "icon-font",
+    "svg"
+  ],
   "author": "Saurabh Sharma",
-  "license": "OFL-1.1",
+  "license": "OFL-1.1 AND MIT",
   "publishConfig": {
     "access": "public",
     "provenance": true
