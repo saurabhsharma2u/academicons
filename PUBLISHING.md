@@ -5,7 +5,7 @@ project. The package is published to npm as `@scholaricons/icons`; the original
 `academicons` npm name remains with the upstream project (inactive since
 Sept 2025).
 
-> **Current release status:** `@scholaricons/icons` `1.0.0` is prepared but has
+> **Current release status:** `@scholaricons/icons` `1.0.1` is prepared but has
 > **not** been published yet. Do not push a `v*` tag or run a non-dry-run
 > publish until the one-time bootstrap and trusted-publisher setup below are
 > complete.
@@ -26,7 +26,7 @@ exists** on the npm registry. Since `@scholaricons/icons` is a new package, the 
 release must be bootstrapped once by a logged-in maintainer:
 
 1. Ensure the repository is **public**.
-2. Make sure `package.json` has the intended release version (`1.0.0`).
+2. Make sure `package.json` has the intended release version (`1.0.1`).
 3. From a maintainer machine logged into npm with 2FA enabled:
 
    ```sh
@@ -100,13 +100,13 @@ After the one-time bootstrap and trusted-publisher setup:
 
 1. Confirm committed artifacts match a fresh build:
    `pnpm run build && pnpm run deploy && pnpm run verify`.
-2. Bump `version` in `package.json` (currently `1.0.0`) and commit it via PR.
+2. Bump `version` in `package.json` (currently `1.0.1`) and commit it via PR.
 3. Either:
    - push the matching tag:
 
      ```sh
-     git tag v1.0.0
-     git push origin v1.0.0
+     git tag v1.0.1
+     git push origin v1.0.1
      ```
 
    - or run the **Publish to npm** workflow manually from `master` with
